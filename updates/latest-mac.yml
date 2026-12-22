@@ -1,0 +1,7 @@
+version: 0.1.18-nightly.20261222.340
+files:
+  - url: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.340-bf7c0442de83/Arson-0.1.18-nightly.20261222.340-arm64.zip
+    sha512: aLUciETEfp+EwSC38ktLnfMj4apx0rO5SP2cY/EPfbttJxJ0iZDwQ99kGwffaBQLhr+uJkZiHllDD+WBHgHdAg==
+    size: 237463964
+path: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.340-bf7c0442de83/Arson-0.1.18-nightly.20261222.340-arm64.zip
+sha512: aLUciETEfp+EwSC38ktLnfMj4apx0rO5SP2cY/EPfbttJxJ0iZDwQ99kGwffaBQLhr+uJkZiHllDD+WBHgHdAg==
