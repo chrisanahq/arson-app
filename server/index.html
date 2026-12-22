@@ -37,6 +37,14 @@
   <li>Run <code>relegate pair</code> and scan the code with the phone app, or open its link on another computer.</li>
 </ol>
 <p>Anyone on your network can reach the server, and a pairing code is the only lock. Use this only on a network you trust, never share a code, and don’t open the port to the internet.</p>
+<h2 id="windows-firewall">If other devices can’t reach a Windows server</h2>
+<p>Windows Firewall blocks other devices by default. If Windows asks about Relegate, allow it on private networks. If it never asked:</p>
+<ol>
+  <li>In Windows Settings, open <strong>Network &amp; internet</strong>, choose your connection and set it to <strong>Private network</strong>. Do this only on a network you trust.</li>
+  <li>Open PowerShell as administrator and run:</li>
+</ol>
+<pre><code>New-NetFirewallRule -DisplayName "Relegate" -Direction Inbound -Protocol TCP -LocalPort 3773 -Profile Private -Action Allow</code></pre>
+<p>To undo it, run <code>Remove-NetFirewallRule -DisplayName "Relegate"</code>.</p>
 <h2>Update or remove it</h2>
 <p>Run <code>relegate update</code> to get the newest version, or <code>relegate uninstall</code> to remove it.</p>
 <h2>Get help</h2>
