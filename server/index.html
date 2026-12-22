@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run your own Relegate server</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<nav><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Relegate</a><a href="/download/">Download</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
+<h1>Run your own server</h1>
+<p>The server runs your AI agents on a computer you control. Open it in a browser on that computer, or connect the Mac or phone app to it.</p>
+<p class="version">Not available yet.</p>
+<section>
+  <h2>Windows <small>64-bit Intel or AMD</small></h2>
+  <p>Open PowerShell and run:</p>
+  <pre><code>irm https://relegate.chrisana.ca/install.ps1 | iex</code></pre>
+  <p>The program isn’t signed yet, so Windows or your antivirus may warn about an unknown publisher.</p>
+</section>
+<section>
+  <h2>macOS <small>Apple silicon</small></h2>
+  <p>Open Terminal and run:</p>
+  <pre><code>curl -fsSL https://relegate.chrisana.ca/install.sh | sh</code></pre>
+</section>
+<section>
+  <h2>Linux <small>64-bit Intel or AMD</small></h2>
+  <p>Open a terminal and run:</p>
+  <pre><code>curl -fsSL https://relegate.chrisana.ca/install.sh | sh</code></pre>
+</section>
+<h2>Start it</h2>
+<p>Run <code>relegate</code>. It opens in your browser, where you sign in with your own AI account. If the command isn’t found, open a new terminal or follow the hint the installer printed.</p>
+<h2>Keep it running and connect other devices</h2>
+<ol>
+  <li>Run <code>relegate up --lan</code>. The server then runs in the background and accepts connections from your local network.</li>
+  <li>Run <code>relegate pair</code> and scan the code with the phone app, or open its link on another computer.</li>
+</ol>
+<p>Anyone on your network can reach the server, and a pairing code is the only lock. Use this only on a network you trust, never share a code, and don’t open the port to the internet.</p>
+<h2 id="windows-firewall">If other devices can’t reach a Windows server</h2>
+<p>Windows Firewall blocks other devices by default. If Windows asks about Relegate, allow it on private networks. If it never asked:</p>
+<ol>
+  <li>In Windows Settings, open <strong>Network &amp; internet</strong>, choose your connection and set it to <strong>Private network</strong>. Do this only on a network you trust.</li>
+  <li>Open PowerShell as administrator and run:</li>
+</ol>
+<pre><code>New-NetFirewallRule -DisplayName "Relegate" -Direction Inbound -Protocol TCP -LocalPort 3773 -Profile Private -Action Allow</code></pre>
+<p>To undo it, run <code>Remove-NetFirewallRule -DisplayName "Relegate"</code>.</p>
+<h2>Update or remove it</h2>
+<p>Run <code>relegate update</code> to get the newest version, or <code>relegate uninstall</code> to remove it.</p>
+<h2>Get help</h2>
+<p>Report a problem on the <a href="https://github.com/chrisanahq/arson-app/issues">public issue page</a>. Leave out passwords, codes and private files.</p>
+
+<footer>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.</footer>
+</main>
+</body>
+</html>

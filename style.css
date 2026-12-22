@@ -25,3 +25,5 @@ a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
   nav a:first-child { flex-basis: 100%; }
   .button { display: flex; justify-content: space-between; }
 }
+pre { margin: 12px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+code { color: var(--fg); font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
