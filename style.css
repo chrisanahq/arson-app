@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --fg: #1d1d1f; --muted: #5a5a60; --bg: #ffffff; --link: #b4441c; }
-@media (prefers-color-scheme: dark) { :root { --fg: #ececee; --muted: #a4a4aa; --bg: #151517; --link: #ff8a5c; } }
+:root { color-scheme: light dark; --fg: #321a10; --muted: #6b5a52; --bg: #ffffff; --link: #3462e6; }
+@media (prefers-color-scheme: dark) { :root { --fg: #f5f3ee; --muted: #9e978b; --bg: #111110; --link: #ffdd57; } }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 680px; margin: 0 auto; padding: 48px 16px 64px; }
 h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
@@ -7,9 +7,11 @@ h2 { font-size: 1.15rem; margin: 32px 0 8px; }
 p, li { color: var(--muted); }
 strong { color: var(--fg); }
 a { color: var(--link); }
-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 40px; font-size: 0.95rem; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 40px; font-size: 0.95rem; }
+nav a:first-child { margin-right: auto; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--fg); text-decoration: none; }
+.brand img { border-radius: 6px; display: block; }
 footer { margin-top: 48px; font-size: 0.9rem; color: var(--muted); }
-nav a:first-child { margin-right: auto; font-weight: 700; text-decoration: none; }
 section { border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); margin-top: 28px; padding-top: 24px; }
 section h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 1.4rem; }
 small, .version { font-size: 0.93rem; font-weight: 400; color: var(--muted); }
