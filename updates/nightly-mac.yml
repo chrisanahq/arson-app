@@ -1,7 +1,7 @@
-version: 0.1.18-nightly.20261222.1458
+version: 0.1.18-nightly.20261222.2102
 files:
-  - url: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.1458-8f09dc92a317/Relegate-0.1.18-nightly.20261222.1458-arm64.zip
-    sha512: oC8I2pE4MlR7WPIaYlI+Y1KFUuA+HJNF6tmXgjZzvqc0wrnx9K0rOloyR9yGa64OA+yFmaYdy8TazhLmP2g65A==
-    size: 237685064
-path: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.1458-8f09dc92a317/Relegate-0.1.18-nightly.20261222.1458-arm64.zip
-sha512: oC8I2pE4MlR7WPIaYlI+Y1KFUuA+HJNF6tmXgjZzvqc0wrnx9K0rOloyR9yGa64OA+yFmaYdy8TazhLmP2g65A==
+  - url: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.2102-ff811c469bad/Relegate-0.1.18-nightly.20261222.2102-arm64.zip
+    sha512: 0Dd+fiF2wMoLvfyuKOc73IVAg/LPqeflSADpMYJtNKkDJ99XO83x98OiToPAUwidVAdonx06Jwf45FbJ+FY6vw==
+    size: 237695283
+path: https://github.com/chrisanahq/arson-app/releases/download/mac-0.1.18-nightly.20261222.2102-ff811c469bad/Relegate-0.1.18-nightly.20261222.2102-arm64.zip
+sha512: 0Dd+fiF2wMoLvfyuKOc73IVAg/LPqeflSADpMYJtNKkDJ99XO83x98OiToPAUwidVAdonx06Jwf45FbJ+FY6vw==
