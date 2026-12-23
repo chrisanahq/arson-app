@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Relegate with people you trust</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<nav><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Relegate</a><a href="/download/">Download</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
+<h1>Share it with people you trust</h1>
+<p>Set up Relegate on one computer, and give your family or a small team a private workspace each. Everyone has their own files, threads and AI account, and opens the same link.</p>
+<p class="version">Not available yet.</p>
+<p><strong>Only invite people you trust.</strong> The person who looks after the computer can see every workspace, and the workspaces share one system. It isn’t made for strangers or for selling hosting.</p>
+<h2>What you need</h2>
+<ul>
+  <li>A Linux computer with an Intel or AMD processor that stays on. Each workspace can use up to 2 processor cores and 4 GB of memory.</li>
+  <li><a href="https://docs.docker.com/engine/install/">Docker</a> 28 or newer.</li>
+  <li><a href="https://tailscale.com/download/linux">Tailscale</a>, signed in as you, with <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong> turned on in its <a href="https://login.tailscale.com/admin/dns">DNS settings</a>. The certificate makes the computer’s Tailscale name public, though nobody can connect without being invited.</li>
+  <li>Everyone you invite in your Tailscale network, each with their own account. Tailscale has a <a href="https://tailscale.com/pricing">free plan for personal use</a>; check its limits.</li>
+</ul>
+<h2>Set it up</h2>
+<ol>
+  <li>On that computer, run:</li>
+</ol>
+<pre><code>curl -fsSL https://relegate.chrisana.ca/install-host.sh | sudo sh</code></pre>
+<ol start="2">
+  <li>Invite yourself, then the others. You pick each person from a list:</li>
+</ol>
+<pre><code>sudo relegate-host add</code></pre>
+<ol start="3">
+  <li>Send everyone the link it shows. They open it with Tailscale connected and choose <strong>Create my Personal Cloud</strong>.</li>
+</ol>
+<p>Open your own workspace from another device, not from that computer.</p>
+<h2>Look after it</h2>
+<ul>
+  <li><code>sudo relegate-host people</code> shows who is invited and whether their workspace is running.</li>
+  <li><code>sudo relegate-host pause NAME</code> closes a workspace and keeps its files. <code>resume NAME</code> opens it again.</li>
+  <li><code>sudo relegate-host backup</code> backs up every running workspace. Copy the files to another computer and keep them safe: they hold private files and sign-ins.</li>
+  <li><code>sudo relegate-host restore NAME FILE</code> brings a workspace back, also on a new computer.</li>
+  <li><code>sudo relegate-host remove NAME</code> deletes a workspace and everything in it.</li>
+</ul>
+<p>To update, run the install command again. It backs up each running workspace first.</p>
+<h2>Good to know</h2>
+<ul>
+  <li>AI agents in a workspace can reach the internet and other devices on your home network, like any program on that computer.</li>
+  <li>Give each person their own browser profile if they share a computer.</li>
+</ul>
+<h2>Get help</h2>
+<p>Report a problem on the <a href="https://github.com/chrisanahq/arson-app/issues">public issue page</a>. Leave out passwords, codes and private files.</p>
+
+<footer>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.</footer>
+</main>
+</body>
+</html>
