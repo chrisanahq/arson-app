@@ -11,15 +11,17 @@
 <main>
 <nav><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Relegate</a><a href="/download/">Download</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
 <h1>Share it with people you trust</h1>
-<p>Set up Relegate on one computer, and give your family or a small team a private workspace each. Everyone has their own files, threads and AI account, and opens the same link.</p>
+<p>Set up Relegate on one computer, and give your family or a small team a private assistant each. Everyone has their own workspace, with their own files, chats and AI account, and opens the same link.</p>
 <p class="version">Not available yet.</p>
 <p><strong>Only invite people you trust.</strong> The person who looks after the computer can see every workspace, and the workspaces share one system. It isn’t made for strangers or for selling hosting.</p>
+<p><strong>These workspaces are for the assistant, not for coding.</strong> They have no code projects or terminal, and agents can’t run commands. To code, <a href="/server/">run Relegate on your own computer</a>. Your assistant can prepare coding work, and you start it there.</p>
 <h2>What you need</h2>
 <ul>
   <li>A Linux computer with an Intel or AMD processor that stays on. Each workspace can use up to 2 processor cores and 4 GB of memory.</li>
   <li><a href="https://docs.docker.com/engine/install/">Docker</a> 28 or newer.</li>
   <li><a href="https://tailscale.com/download/linux">Tailscale</a>, signed in as you, with <strong>MagicDNS</strong> and <strong>HTTPS Certificates</strong> turned on in its <a href="https://login.tailscale.com/admin/dns">DNS settings</a>. The certificate makes the computer’s Tailscale name public, though nobody can connect without being invited.</li>
-  <li>Everyone you invite in your Tailscale network, each with their own account. Tailscale has a <a href="https://tailscale.com/pricing">free plan for personal use</a>; check its limits.</li>
+  <li>Everyone you invite in your Tailscale network, each with their own Tailscale account. Tailscale has a <a href="https://tailscale.com/pricing">free plan for personal use</a>; check its limits.</li>
+  <li>A Claude or ChatGPT account for each person. Other AI services don’t work in these workspaces.</li>
 </ul>
 <h2>Set it up</h2>
 <ol>
@@ -45,7 +47,7 @@
 <p>To update, run the install command again. It backs up each running workspace first.</p>
 <h2>Good to know</h2>
 <ul>
-  <li>AI agents in a workspace can reach the internet and other devices on your home network, like any program on that computer.</li>
+  <li>A workspace can reach the internet and other devices on your home network, like any program on that computer.</li>
   <li>Give each person their own browser profile if they share a computer.</li>
 </ul>
 <h2>Get help</h2>
