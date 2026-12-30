@@ -1,29 +1,33 @@
-:root { color-scheme: light dark; --fg: #321a10; --muted: #6b5a52; --bg: #ffffff; --link: #3462e6; }
-@media (prefers-color-scheme: dark) { :root { --fg: #f5f3ee; --muted: #9e978b; --bg: #111110; --link: #ffdd57; } }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 680px; margin: 0 auto; padding: 48px 16px 64px; }
-h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
-h2 { font-size: 1.15rem; margin: 32px 0 8px; }
-p, li { color: var(--muted); }
-strong { color: var(--fg); }
-a { color: var(--link); }
-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 40px; font-size: 0.95rem; }
-nav a:first-child { margin-right: auto; }
-.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--fg); text-decoration: none; }
-.brand img { border-radius: 6px; display: block; }
-footer { margin-top: 48px; font-size: 0.9rem; color: var(--muted); }
-section { border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); margin-top: 28px; padding-top: 24px; }
-section h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 1.4rem; }
-small, .version { font-size: 0.93rem; font-weight: 400; color: var(--muted); }
-.button { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; padding: 12px 18px; background: var(--link); color: var(--bg); border-radius: 10px; font-weight: 650; text-decoration: none; }
-.button span { font-size: 0.8rem; }
-.button:hover { text-decoration: underline; }
-a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+@font-face { font-family: Gabarito; src: url(/fonts/gabarito-latin-wght-normal.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root { color-scheme: light; --yellow: #ffdd57; --ink: #321a11; --soft: #57392c; --blue: #2653dd; --line: rgb(50 26 17 / 20%); }
+* { box-sizing: border-box; }
+html { background: var(--yellow); scrollbar-color: var(--ink) var(--yellow); }
+body { margin: 0; color: var(--ink); font: 500 1.125rem/1.5 Gabarito, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--ink); color: var(--yellow); }
+main { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+h1, h2 { font-weight: 800; text-wrap: balance; }
+h1 { font-size: clamp(2.8rem, 9vw, 5rem); line-height: 0.95; letter-spacing: -0.04em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; margin: 2.75rem 0 0.5rem; }
+p, li { color: var(--soft); text-wrap: pretty; }
+strong { color: var(--ink); font-weight: 700; }
+a { color: var(--ink); text-underline-offset: 0.2em; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0 1.5rem; margin-bottom: clamp(2rem, 7vw, 4rem); font-weight: 600; }
+nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.brand { margin-right: auto; gap: 0.6rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.6rem; }
+footer { margin-top: 3.5rem; font-size: 1rem; color: var(--soft); }
+section { border-top: 2px solid var(--line); margin-top: 2rem; padding-top: 1.75rem; }
+section h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; font-size: 2.25rem; }
+small, .version { font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--soft); overflow-wrap: anywhere; }
+.button { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 1rem; min-height: 3.5rem; padding: 0.5rem 1.75rem; background: var(--blue); color: #fff; border-radius: 1.25rem; font-size: 1.1875rem; font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
+.button span { font-size: 0.9rem; }
+.button:hover { background: #1b41b8; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+pre { margin: 0.75rem 0; padding: 1rem 1.25rem; overflow-x: auto; border-radius: 1.25rem; background: var(--ink); }
+code { color: var(--ink); font: 0.95em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre code { color: #fff1c2; }
 @media (max-width: 480px) {
-  main { padding-top: 24px; }
-  nav { gap: 8px 14px; margin-bottom: 28px; font-size: 0.9rem; }
-  nav a:first-child { flex-basis: 100%; }
+  .brand { flex-basis: 100%; }
   .button { display: flex; justify-content: space-between; }
 }
-pre { margin: 12px 0; padding: 14px 16px; overflow-x: auto; border-radius: 10px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
-code { color: var(--fg); font: 0.9em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
