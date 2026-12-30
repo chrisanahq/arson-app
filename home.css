@@ -260,12 +260,15 @@ html:not(.live) .asked { display: none; }
 .memory .words h2 { font-size: clamp(2.6rem, min(5.2vw, 10.4svh), 5.2rem); }
 .memory .says { margin-top: auto; max-width: none; font-size: clamp(1.9rem, 3vw, 3.2rem); line-height: 1.04; }
 .memory ul { align-self: center; }
-.memory li { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1.5rem; align-items: end; padding: clamp(0.7rem, 2svh, 1.3rem) 0; border-top: 2px solid var(--line); }
+.memory li { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1.5rem; align-items: end; align-content: start; padding: clamp(0.7rem, 2svh, 1.3rem) 0; border-top: 2px solid var(--line); }
 .memory li p { grid-column: 1 / 3; min-height: 1.3em; font-size: clamp(1.25rem, min(2.25vw, 3.6svh), 2.2rem); font-weight: 700; line-height: 1.3; }
-.memory .word { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: pre; }
-.memory .loose { color: #bfe0d1; font-weight: 500; }
-.memory .kept .word { transition: width 0.45s var(--out), opacity 0.3s, background-color 0.2s, color 0.2s; }
-.memory .kept .lit { background: var(--yellow); color: var(--ink); }
+/* The note starts a line of its own, so it wraps the same with and without the chatter. */
+.memory .before { display: block; }
+.memory .word { display: inline-block; white-space: pre; }
+.memory .loose { color: #bfe0d1; font-weight: 500; pointer-events: none; }
+.memory .kept .word { transform: translateY(var(--up, 0)); transition: opacity 0.3s, background-color 0.2s, color 0.2s; }
+/* The shadow closes the hairline that Firefox leaves between two words. */
+.memory .kept .lit { background: var(--yellow); box-shadow: 1px 0 var(--yellow); color: var(--ink); }
 .memory small { font-size: 1.0625rem; font-weight: 500; color: #dcebe4; }
 .memory button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 1rem; background: rgb(255 255 255 / 14%); color: #fff; font: 600 1.0625rem Gabarito, system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s; }
 .memory button:hover { background: rgb(255 255 255 / 26%); }
@@ -387,10 +390,10 @@ footer p + p { margin-top: 0.5rem; }
     .note > p { font-size: 1.2rem; }
     .note ul { margin-top: 0.6rem; }
     .note li { padding: 0.5rem 0; font-size: 1.0625rem; }
-    .memory .hold { gap: 0.8rem; }
-    .memory .says { margin-top: 0.7rem; font-size: 1.4rem; }
-    .memory li { padding: 0.6rem 0; }
-    .memory li p { font-size: 1.125rem; }
+    .memory .hold { gap: 0.6rem; }
+    .memory .says { margin-top: 0.55rem; font-size: 1.4rem; }
+    .memory li { padding: 0.6rem 0; row-gap: 0.25rem; }
+    .memory li p { font-size: 1.0625rem; line-height: 1.25; }
   }
 }
 

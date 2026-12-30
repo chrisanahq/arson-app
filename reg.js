@@ -59,8 +59,8 @@ const pupil = $(".pupil");
 const glint = $(".glint");
 
 /**
- * The eye between its lids. `open` is 0 as in the logo, 1 wide open and -1 shut. A `wink` closes it
- * from below instead, to a round, happy arc. `under` lets the pupil reach a little under the lid.
+ * The eye between its lids. `open` is 0 as in the logo, 1 wide open and -1 shut. In a `wink`
+ * both lids meet in the middle, and the cheek pushes the line up to a small arc. `under` lets the pupil reach a little under the lid.
  */
 function eyeShape(open, squint, wink, under = 0) {
   const lid = open > 0
@@ -71,9 +71,9 @@ function eyeShape(open, squint, wink, under = 0) {
   const top = (open < 0 ? low * open : 0) - under;
   const to = (x, y, wx, wy) => `${mix(x, wx, wink).toFixed(1)} ${mix(y, wy, wink).toFixed(1)}`;
   return [
-    `M${to(604, 261 - under, 624, 342)}`,
-    `C${to(lid[0][0], lid[0][1] + top, 648, 250)} ${to(lid[1][0], lid[1][1] + top, 802, 260)} ${to(841, 278 - under, 830, 354)}`,
-    `C${to(825, 429 - low, 796, 296)} ${to(607, 417 - low, 654, 286)} ${to(604, 261, 624, 342)}Z`,
+    `M${to(604, 261 - under, 611, 322)}`,
+    `C${to(lid[0][0], lid[0][1] + top, 658, 264)} ${to(lid[1][0], lid[1][1] + top, 790, 273)} ${to(841, 278 - under, 836, 337)}`,
+    `C${to(825, 429 - low, 786, 303)} ${to(607, 417 - low, 662, 294)} ${to(604, 261, 611, 322)}Z`,
   ].join("");
 }
 
@@ -92,12 +92,12 @@ function pose() {
   bendEar(ear.at + degrees * 0.4);
   earDrawing.setAttribute("transform", `translate(${(x - EAR_ROOT[0]).toFixed(1)} ${(y - EAR_ROOT[1]).toFixed(1)})`);
   eyeDrawing.setAttribute("transform", `rotate(${degrees.toFixed(2)} ${NECK}) ${eyePlace}`);
-  const open = mix(mix(eye.open, -0.93, shut), 0.5, closed);
+  const open = mix(eye.open, -0.93, shut);
   white.setAttribute("d", eyeShape(open, eye.squint, closed));
   // The pupil reaches a little under the lid, so that no light shows between them.
   opening.setAttribute("d", eyeShape(open, eye.squint, closed, 5 * (1 - closed)));
   // It keeps its size until the lids have nearly met.
-  pupil.setAttribute("r", (48 * (1 - part(closed, 0.65, 0.95))).toFixed(1));
+  pupil.setAttribute("r", (48 * (1 - part(closed, 0.82, 0.97))).toFixed(1));
   const cx = 756.4 + eye.x;
   const cy = 286.9 + eye.y;
   pupil.setAttribute("cx", cx.toFixed(1));
@@ -110,14 +110,24 @@ function pose() {
 
 /* ---------- where he stands */
 
-let actor = null;
+/** Where each drawing of him stands. Only the one in sight decides how he holds himself. */
+const stands = new Map();
+const inSight = ({ frame }) => {
+  const box = frame.getBoundingClientRect();
+  return box.top < innerHeight && box.bottom > 0;
+};
+const present = () => [...stands.values()].find(inSight);
 /** `face` is 1 to the right and -1 to the left, and goes through 0 while he turns. */
 export function stand(drawing, frame, { x, y, s, face = 1, lean = 0, bob = 0, raise = 1, cut = false }) {
   const way = face < 0 ? -1 : 1;
   const wide = way * Math.max(0.07, Math.abs(face)) * s;
-  if (actor?.drawing === drawing) swing(((x - actor.x) / s) * way);
-  actor = { drawing, frame, x, y, s, way, raise };
-  gait = bob;
+  const before = stands.get(drawing);
+  const now = { frame, x, y, s, way, raise };
+  stands.set(drawing, now);
+  if (inSight(now)) {
+    if (before) swing(((x - before.x) / s) * way);
+    gait = bob;
+  }
   // He leans about his nose, so that it stays where the text ends.
   const at = `${NOSE.x - BOX.x}px, ${NOSE.y - BOX.y}px`;
   const tilt = lean ? ` translate(${at}) rotate(${lean}deg) translate(-${at.replace(", ", ", -")})` : "";
@@ -155,6 +165,7 @@ let jitterTimer;
 function aim() {
   if (pushing) return { x: 14, y: 12, up: 0 };
   if (target === US) return { x: -32, y: 12, up: 2, open: 0.35 };
+  const actor = present();
   if (!target || !actor) return { x: 0, y: 0, up: 0 };
   let to = typeof target === "function" ? target() : target;
   if (to instanceof Element) {
@@ -256,8 +267,7 @@ export function blink(deep = 1) {
 }
 function blinkLater() {
   setTimeout(() => {
-    const box = actor?.frame.getBoundingClientRect();
-    if (performance.now() - winked > WINK.done && box && box.top < innerHeight && box.bottom > 0 && !document.hidden) {
+    if (performance.now() - winked > WINK.done && target !== US && !document.hidden && present()) {
       blink();
       if (Math.random() < 0.2) setTimeout(blink, 270);
     }
@@ -265,16 +275,18 @@ function blinkLater() {
   }, 2200 + Math.random() * 3400);
 }
 
-/** He looks out at the visitor, winks, and keeps a little of the smile. */
-const WINK = { shut: 420, held: 860, open: 1060, done: 2100 };
+/** He looks out at the visitor. */
+export const meet = () => look(US);
+/** He winks, and keeps a little of the smile. */
+const WINK = { from: 190, shut: 275, held: 430, open: 640, done: 1500 };
 let winked = -1e9;
 let smiling = 0;
 export function wink() {
   if (!live) return;
   look(US);
   winked = performance.now();
-  // The whole smile comes with the wink, and some of it stays.
-  for (const [after, degrees, smile] of [[WINK.shut - 170, -5, 1], [WINK.held, 0, 0.5]]) {
+  // His head dips into it and comes up again with the smile, and some of that stays.
+  for (const [after, degrees, smile] of [[90, 7, 0.6], [WINK.shut + 40, -6, 1], [WINK.open, 0, 0.55]]) {
     setTimeout(() => {
       extra = degrees;
       if (!pushing) smiling = smile;
@@ -343,7 +355,8 @@ function step(now) {
   const t = now - blinked;
   shut = depth * (t < 60 ? clamp(t / 60) : 1 - soft(part(t, 90, 240)));
   const w = now - winked;
-  closed = w < WINK.held ? clamp((w - WINK.shut + 110) / 110) : 1 - soft(part(w, WINK.held, WINK.open));
+  // Quick to close, slower to open.
+  closed = w < WINK.held ? part(w, WINK.from, WINK.shut) ** 1.6 : 1 - soft(part(w, WINK.held, WINK.open));
   pose();
   const quiet = Math.abs(to.x - eye.x) + Math.abs(to.y - eye.y) < 0.4 && Math.abs(open - eye.open) + Math.abs(squint - eye.squint) < 0.01
     && Math.abs(smiling - eye.smile) < 0.01 && w > WINK.open && now - looked > 120 && t > 240 && Math.abs(headGoal + extra - head.at) + Math.abs(ear.at) < 0.05 && Math.abs(head.speed) + Math.abs(ear.speed) < 0.6;

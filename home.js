@@ -1,4 +1,4 @@
-import { BOX, HEAD, NOSE, blink, byNose, follow, glance, guide, look, nod, sober, stand, strain, swing, trot, wink } from "./reg.js";
+import { BOX, HEAD, NOSE, blink, byNose, follow, glance, guide, look, meet, nod, sober, stand, strain, swing, trot, wink } from "./reg.js";
 import { clamp, inOut, mix, out, part, soft } from "./tween.js";
 
 // The answer another assistant might give. Made up, and long on purpose.
@@ -322,6 +322,7 @@ let leaves = 0;
 let act = "";
 let acting = false;
 function perform(now, set, skip) {
+  const away = stage.getBoundingClientRect().bottom <= 0;
   const { s, nose, column } = end;
   const off = wide ? -720 * s : W + 720 * s;
   const y = (wide ? H : end.bottom) - BOX.h * s;
@@ -330,13 +331,13 @@ function perform(now, set, skip) {
   const cue = (name, run) => {
     if (act === name) return;
     act = name;
-    run();
+    if (!away) run();
   };
   let x;
   let face;
   let step = {};
   if (set) {
-    came ??= skip ? -1e9 : now;
+    came = skip || away ? -1e9 : (came ?? now);
     went = null;
     const t = now - came;
     acting = t < (wide ? COMES.there : COMES.stays);
@@ -523,9 +524,9 @@ function draw(t, p, now, skip) {
 }
 
 /** What Reg looks at while nothing else happens: what the visitor should see next comes first. */
-const ending = { there: false };
+const ending = { there: false, met: false };
 function worth() {
-  if (stage.getBoundingClientRect().bottom < innerHeight * 0.4) return ending.there ? [$(".close .btn"), $(".close h2"), $(".close .btn"), null] : [];
+  if (stage.getBoundingClientRect().bottom < innerHeight * 0.4) return ending.met ? [$(".close .btn"), $(".close h2"), $(".close .btn"), null] : [];
   if (shown <= START) return began !== null && performance.now() - began > INTRO * 1000 ? [$(".offer .btn"), FOUND[0].spot, $(".show"), null, FOUND[2].spot] : [];
   if (acting || !today.classList.contains("set")) return [];
   const opened = needs.find((need) => !need.hidden && need.classList.contains("open"));
@@ -733,28 +734,43 @@ function nudge() {
   });
 }
 
-/* Memory: a chat shrinks to the one thing worth keeping. Forgetting works the same way. */
+/* Memory: the chatter around the one thing worth keeping fades, and the note is left. No line ever
+   wraps anew and every row keeps its height, so nothing jumps: the note glides to its place at most. */
 {
   const section = $(".memory");
   const says = $(".says", section);
   const spoken = $("[role=status]", section);
-  const split = (text, kind) =>
-    text.split(" ").map((word) => {
-      const span = document.createElement("span");
-      span.className = `word ${kind}`;
-      span.textContent = `${word} `;
-      if (kind) span.ariaHidden = "true";
-      return span;
-    });
+  const split = (text) => text.split(" ").map((word, i, all) => {
+    const span = document.createElement("span");
+    span.className = "word";
+    // The space belongs to the word, so that the marker runs through.
+    span.textContent = i < all.length - 1 ? `${word} ` : word;
+    return span;
+  });
+  const chatter = (text, name) => {
+    const span = document.createElement("span");
+    span.className = `loose ${name}`;
+    span.ariaHidden = "true";
+    span.append(...split(text));
+    return span;
+  };
   const notes = $$("li", section).map((row) => {
     const text = $("p", row);
     const kept = $(".kept", row);
-    const words = split(kept.textContent, "");
+    const words = split(kept.textContent);
     kept.replaceChildren(...words);
-    const loose = live ? [split(text.dataset.before, "loose"), split(text.dataset.after, "loose")] : [[], []];
-    text.prepend(...loose[0]);
-    text.append(...loose[1]);
-    return { row, kept, words, loose: loose.flat(), gone: false, written: true };
+    const note = { row, text, kept, words, loose: [], extras: [$("small", row), $("button", row)], gone: false, written: true };
+    if (!live) return note;
+    const before = chatter(text.dataset.before, "before");
+    const after = chatter(text.dataset.after, "after");
+    text.prepend(before);
+    text.append(" ", after);
+    // The far ends go first and drift towards the note.
+    const far = (list, drift) => list.map((word, i) => ({ word, drift, start: (i / list.length) * 0.55 }));
+    note.before = before;
+    note.last = after.lastChild;
+    note.loose = [...far([...before.children], 0.3), ...far([...after.children].reverse(), -0.3)];
+    return note;
   });
   const count = () => {
     const left = notes.filter(({ gone, written }) => written && !gone).length;
@@ -762,40 +778,36 @@ function nudge() {
     const text = left === 0 ? none : left === 1 ? "1 thing remembered" : `${left} things remembered`;
     if (says.textContent !== text) says.textContent = text;
   };
-  const forget = (note) => note.words.forEach((word, i) => {
-    word.style.transitionDelay = `${(note.gone ? note.words.length - i : i) * 28}ms`;
-    // Without movement the words keep their own width, whatever font arrives.
-    word.style.width = note.gone ? "0px" : live ? `${word.natural}px` : "";
-    word.style.opacity = note.gone ? 0 : 1;
-  });
   section.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
     const note = notes.find(({ row }) => row === button.closest("li"));
     note.gone = !note.gone;
     button.textContent = note.gone ? "Bring back" : "Forget";
-    forget(note);
+    note.words.forEach((word, i) => {
+      word.style.transitionDelay = `${(note.gone ? note.words.length - i : i) * 28}ms`;
+      word.style.opacity = note.gone ? 0 : 1;
+    });
     note.kept.ariaHidden = String(note.gone);
     button.setAttribute("aria-describedby", $(note.gone ? "small" : ".kept", note.row).id);
     count();
     spoken.textContent = `${note.gone ? "Forgotten" : "Brought back"}. ${says.textContent}`;
   });
   const show = (p) => {
+    if (!live) return;
     notes.forEach((note, i) => {
-      const from = 0.1 + i * 0.21;
-      const mark = soft(part(p, from, from + 0.13));
-      const go = soft(part(p, from + 0.12, from + 0.32));
-      const clear = part(p, from + 0.31, from + 0.35);
-      // The date and the button take their room only once they are there.
-      note.row.style.marginBottom = `${-note.meta * (1 - soft(part(p, from + 0.16, from + 0.33)))}px`;
-      // The far ends go first, so that the words close in on the note.
-      note.loose.forEach((word) => {
-        const t = part(go, word.start, word.start + 0.5);
-        word.style.opacity = 1 - part(t, 0, 0.4);
-        word.style.width = `${word.natural * (1 - part(t, 0.35, 1))}px`;
-      });
+      const from = 0.22 + i * 0.2;
+      const mark = soft(part(p, from, from + 0.12));
+      const go = part(p, from + 0.1, from + 0.26);
+      const clear = soft(part(p, from + 0.27, from + 0.33));
+      for (const { word, drift, start } of note.loose) {
+        const t = soft(part(go, start, start + 0.45));
+        word.style.opacity = 1 - t;
+        word.style.transform = `translateY(${drift * t}em)`;
+      }
       note.words.forEach((word, k) => word.classList.toggle("lit", clear === 0 && k < mark * note.words.length));
-      for (const extra of [$("small", note.row), $("button", note.row)]) {
+      note.kept.style.setProperty("--up", `${note.rise * soft(part(p, from + 0.17, from + 0.32))}px`);
+      for (const extra of note.extras) {
         extra.style.opacity = clear;
         extra.style.visibility = clear > 0 ? "visible" : "hidden";
       }
@@ -804,21 +816,29 @@ function nudge() {
     count();
   };
   const fit = () => {
-    for (const note of notes) {
-      const { words, loose, row } = note;
-      note.meta = $("button", row).offsetHeight + parseFloat(getComputedStyle(row).rowGap);
-      const before = $("p", row).dataset.before.split(" ").length;
-      for (const word of [...words, ...loose]) {
-        word.style.transitionDelay = "0s";
-        word.style.width = "";
-      }
-      for (const word of [...words, ...loose]) word.natural = word.getBoundingClientRect().width;
-      loose.forEach((word, i) => {
-        const far = i < before ? i / before : (loose.length - 1 - i) / (loose.length - before);
-        word.start = far * 0.5;
-      });
-    }
-    notes.forEach(forget);
+    if (!live) return;
+    const sizes = notes.map((note) => {
+      const top = note.before.offsetTop;
+      const [first] = note.words;
+      const last = note.words.at(-1);
+      const style = getComputedStyle(note.row);
+      return {
+        whole: note.last.offsetTop + note.last.offsetHeight - top,
+        lead: first.offsetTop - top,
+        tall: last.offsetTop + last.offsetHeight - first.offsetTop,
+        meta: note.extras[1].offsetHeight + parseFloat(style.rowGap),
+        edge: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.borderTopWidth),
+      };
+    });
+    // Room for the longest chat, and for a note with its date and button.
+    const room = Math.max(...sizes.map(({ whole, tall, meta }) => Math.max(whole, tall + meta)));
+    notes.forEach((note, i) => {
+      const { lead, tall, meta, edge } = sizes[i];
+      const above = (room - tall - meta) / 2;
+      note.rise = above - lead;
+      note.text.style.height = `${above + tall}px`;
+      note.row.style.height = `${room + edge}px`;
+    });
   };
   scene(".memory", show, fit);
 }
@@ -836,16 +856,15 @@ function nudge() {
   let facing = 1;
   let hop = 0;
   let winked = false;
-  let hurried = false;
   let waits;
   /** One wink for each visit to the ending, once he stands there and is in sight. */
   const greet = () => {
     if (!ending.there || winked) return;
     const box = offer.getBoundingClientRect();
     if (face === 1 && box.top < innerHeight && box.bottom > 0) {
-      winked = true;
+      winked = ending.met = true;
       wink();
-    } else waits = setTimeout(greet, 400);
+    } else waits = setTimeout(greet, 120);
   };
   /** He turns around: his eye first, then the rest of him, with a small hop. */
   const turn = (to, atOnce) => {
@@ -858,7 +877,9 @@ function nudge() {
     }
     const from = face;
     const start = performance.now();
-    blink();
+    // Towards us he only half closes his eye, so that the wink is the first thing it does.
+    if (to > 0 && ending.there) meet();
+    blink(to > 0 ? 0.45 : 1);
     const run = (now) => {
       if (facing !== to) return;
       const t = part(now - start, 70, 350);
@@ -868,7 +889,8 @@ function nudge() {
       if (t < 1) requestAnimationFrame(run);
       else {
         swing(50);
-        glance();
+        if (ending.there && !winked) greet();
+        else glance();
       }
     };
     requestAnimationFrame(run);
@@ -909,7 +931,8 @@ function nudge() {
       stand(drawing, place.hold, { x: byNose(at, s), y: h - (BOX.h + up) * s, s, lean, bob });
     } else {
       // Scrolling back up he walks to the right again, so he faces that way.
-      if (p >= 0.79) turn(1, was < 0.48);
+      ending.there = p >= 0.79;
+      if (ending.there) turn(1, was < 0.48);
       else if (Math.abs(p - was) > 0.0008) turn(p > was ? -1 : 1, was < 0.48 || p < 0.52);
       const back = part(p, 0.49, 0.78);
       const { lean, up, bob } = trot(back, 5);
@@ -917,18 +940,12 @@ function nudge() {
       stand(drawing, place.hold, { x: mix(byNose(w + 60 * s, s, -1), place.x, Math.sin((back * Math.PI) / 2)), y: h - (BOX.h + up + hop) * s, s, face, lean, bob });
     }
     if (p < 0.79) {
-      ending.there = winked = hurried = false;
+      ending.there = ending.met = winked = false;
       clearTimeout(waits);
       sober();
     } else {
-      if (!ending.there) waits = setTimeout(greet, 2600);
-      ending.there = true;
-      // At the latest just before the footer comes.
-      if (p > 0.95 && !hurried) {
-        hurried = true;
-        clearTimeout(waits);
-        waits = setTimeout(greet, 250);
-      }
+      // He looks at us as he comes out of the turn. This is for when he had none to make.
+      if (was < 0.79) waits = setTimeout(greet, 420);
     }
     was = p;
     const come = out(part(p, 0.8, 0.95));
