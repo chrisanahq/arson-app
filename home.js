@@ -87,6 +87,34 @@ $("[data-again]").addEventListener("click", (event) => {
 });
 $(".date").textContent = new Date().toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" });
 
+/* Dana's question, further down. The visitor answers it, and only then is there a reply. */
+{
+  const card = $(".pile .keep");
+  const reply = $(".reply", card);
+  const label = $("strong", reply);
+  const spoken = $("[role=status]", card);
+  const send = $("[data-send]", reply);
+  label.textContent = "Reply ready";
+  let pressed = -1e4;
+  card.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    // Send comes up where Yes was. A second press this soon was still meant for Yes.
+    if (!button || event.detail > 1 || event.timeStamp - pressed < 400) return;
+    pressed = event.timeStamp;
+    const { say } = button.dataset;
+    const said = say ?? reply.dataset.said;
+    const sent = button === send;
+    reply.toggleAttribute("data-sent", sent);
+    if (say || sent) {
+      reply.dataset.said = said;
+      label.textContent = sent ? "Email sent" : "Reply ready";
+      send.setAttribute("aria-describedby", `says-${said}`);
+    } else delete reply.dataset.said;
+    spoken.textContent = say || sent ? label.textContent : "";
+    if (event.detail === 0) $(say ? "[data-send]" : sent ? "[data-anew]" : `[data-say=${said}]`, reply).focus({ preventScroll: true });
+  });
+}
+
 const base = ANSWER.split(/\s+/);
 $(".count").textContent = base.length + FOUND.flatMap(({ text }) => text.split(" ")).length;
 

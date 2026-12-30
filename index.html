@@ -70,7 +70,7 @@
           </div>
           <div class="more"><div>
             <p class="asks">Dana: “Can the plumber come on Friday?”</p>
-            <p class="draft" id="to-dana">Hi Dana, Friday works. I’ll leave the key at the front desk. Thanks!</p>
+            <p class="draft" id="to-dana">Hi Dana, what time would the plumber come? Thanks!</p>
             <button class="btn" type="button" data-done aria-describedby="to-dana">Send</button>
             <button class="btn quiet" type="button" data-close>Not yet</button>
           </div></div>
@@ -107,7 +107,7 @@
 <section class="part mail">
   <div class="words">
     <h2>Thirteen emails. One needs you.</h2>
-    <p>Relegate reads each email once, files it, and can have the reply ready. Sending always asks you first. <small>Automatic filing uses Jev, a separate paid service you switch on.</small></p>
+    <p>Relegate reads each email once and files it. You decide, it writes the reply. Sending always asks you first. <small>Automatic filing uses Jev, a separate paid service you switch on.</small></p>
   </div>
   <ul class="pile">
     <li><b>Parcel service</b><span>Your parcel is on its way</span></li>
@@ -115,7 +115,16 @@
     <li><b>Northfield Shirts</b><span>40% off everything, today only</span></li>
     <li><b>Team calendar</b><span>Updated invitation: weekly check-in</span></li>
     <li><b>Maple &amp; Pine</b><span>We miss you</span></li>
-    <li class="keep"><b>Dana, your landlord</b><span>Can the plumber come on Friday?</span><em><strong>Reply ready</strong> Hi Dana, Friday works. I’ll leave the key at the front desk. Thanks!</em></li>
+    <li class="keep"><b>Dana, your landlord</b><span id="dana-asks">Can the plumber come Friday at 10?</span>
+      <div class="reply">
+        <div class="yours"><button class="btn" type="button" data-say="yes" aria-describedby="dana-asks">Yes</button><button class="btn quiet" type="button" data-say="no" aria-describedby="dana-asks">No</button></div>
+        <div class="letter">
+          <strong>Say yes, and the reply is ready</strong>
+          <div class="texts"><p id="says-yes">Hi Dana, Friday at 10 works. Thanks for setting it up!</p><p id="says-no">Hi Dana, Friday at 10 doesn’t work for me. Could it be another day?</p></div>
+          <div class="send"><button class="btn" type="button" data-send>Send</button><button class="btn quiet" type="button" data-back>Not yet</button><button class="btn quiet" type="button" data-anew>Do it again</button></div>
+        </div>
+      </div>
+      <p class="hush" role="status"></p></li>
     <li><b>Taxi receipt</b><span>Your Tuesday trip</span></li>
     <li><b>School office</b><span>Newsletter, week 52</span></li>
     <li><b>Photo backup</b><span>You have 3 new memories</span></li>
