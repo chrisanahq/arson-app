@@ -1,4 +1,4 @@
-import { BOX, HEAD, NOSE, blink, byNose, follow, glance, guide, look, nod, stand, strain, swing, trot } from "./reg.js";
+import { BOX, HEAD, NOSE, blink, byNose, follow, glance, guide, look, nod, sober, stand, strain, swing, trot, wink } from "./reg.js";
 import { clamp, inOut, mix, out, part, soft } from "./tween.js";
 
 // The answer another assistant might give. Made up, and long on purpose.
@@ -835,6 +835,18 @@ function nudge() {
   let face = 1;
   let facing = 1;
   let hop = 0;
+  let winked = false;
+  let hurried = false;
+  let waits;
+  /** One wink for each visit to the ending, once he stands there and is in sight. */
+  const greet = () => {
+    if (!ending.there || winked) return;
+    const box = offer.getBoundingClientRect();
+    if (face === 1 && box.top < innerHeight && box.bottom > 0) {
+      winked = true;
+      wink();
+    } else waits = setTimeout(greet, 400);
+  };
   /** He turns around: his eye first, then the rest of him, with a small hop. */
   const turn = (to, atOnce) => {
     if (to === facing) return;
@@ -904,7 +916,20 @@ function nudge() {
       if (back < 1) look(back > 0.45 ? heading : null);
       stand(drawing, place.hold, { x: mix(byNose(w + 60 * s, s, -1), place.x, Math.sin((back * Math.PI) / 2)), y: h - (BOX.h + up + hop) * s, s, face, lean, bob });
     }
-    ending.there = p >= 0.79;
+    if (p < 0.79) {
+      ending.there = winked = hurried = false;
+      clearTimeout(waits);
+      sober();
+    } else {
+      if (!ending.there) waits = setTimeout(greet, 2600);
+      ending.there = true;
+      // At the latest just before the footer comes.
+      if (p > 0.95 && !hurried) {
+        hurried = true;
+        clearTimeout(waits);
+        waits = setTimeout(greet, 250);
+      }
+    }
     was = p;
     const come = out(part(p, 0.8, 0.95));
     offer.style.opacity = come;
