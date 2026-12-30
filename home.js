@@ -70,10 +70,12 @@ for (const need of needs) {
         if (need.dataset.to === "gym") {
           $(".says", calendar).textContent = "Nothing until 2:30";
           $(".rest", calendar).textContent = "Then school pickup.";
-          $("ul", calendar).append($("li", calendar));
-          $("li:last-child span", calendar).textContent = "4:00";
+          const [gym, pickup] = $$("li", calendar);
+          $("span", gym).textContent = "4:00";
+          pickup.after(gym);
         }
         say(true);
+        if (needs.every((other) => other.hidden)) nod();
         const next = needs.find((other) => !other.hidden);
         follow(next ? $("[data-open]", next) : $("a", clear));
       }, 320));
@@ -223,7 +225,10 @@ function measure() {
       }
       words.push(plain[i]);
     });
-    for (const found of FOUND) found.from = null;
+    for (const found of FOUND) {
+      found.from = null;
+      found.wide = ctx.measureText(found.text).width;
+    }
     lay({ nose: rest.nose, each: (w, x, y) => { if (w.found) w.found.from = { x, y: y - 1, w: w.w }; } });
     if (FOUND.every(({ from }) => from && from.y < H - L * 1.5)) break;
   }
@@ -299,13 +304,90 @@ function lay({ nose, push, count = 1e5, around = blocks, marks = true, each }) {
 const rgb = (c, a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
 const WALL = "rgb(50 26 17 / 58%)";
 
-function placeReg(nose, s, y, flip) {
+/** Puts a drawing of Reg down by his nose. He leans about it, so it stays where the text ends. */
+function stand(drawing, nose, s, y, flip = false, lean = 0) {
   const side = (NOSE.x - BOX.x) * s;
-  reg.style.transform = flip ? `translate(${nose + side}px, ${y}px) scale(${-s}, ${s})` : `translate(${nose - side}px, ${y}px) scale(${s})`;
+  const at = `${NOSE.x - BOX.x}px, ${NOSE.y - BOX.y}px`;
+  const tilt = lean ? ` translate(${at}) rotate(${lean}deg) translate(-${at.replace(", ", ", -")})` : "";
+  drawing.style.transform = (flip ? `translate(${nose + side}px, ${y}px) scale(${-s}, ${s})` : `translate(${nose - side}px, ${y}px) scale(${s})`) + tilt;
+  // Leaning lifts his back, and his drawing goes on below the edge.
+  drawing.style.overflow = lean ? "visible" : "hidden";
+}
+let stood = null;
+function placeReg(nose, s, y, flip, lean) {
+  stand(reg, nose, s, y, flip, lean);
   reg.style.zIndex = flip ? 1 : 3;
   reg.style.visibility = "visible";
+  if (stood !== null) swing(((nose - stood) / s) * (flip ? -1 : 1));
+  stood = nose;
 }
+/** How he trots: a lean into the push, and a small bob with every step. `t` goes from 0 to 1. */
+const trot = (t, steps = 6) => {
+  const push = Math.sin(Math.PI * t);
+  return { lean: push * (3.2 + Math.sin(t * steps * 2 * Math.PI) * 1.3), up: push * Math.abs(Math.sin(t * steps * Math.PI)) * 14 };
+};
+
 const gaze = (x, y) => pupil.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+function lookAt(x, y) {
+  const eye = pupil.getBoundingClientRect();
+  const dx = x - eye.left;
+  const dy = y - eye.top;
+  const far = Math.hypot(dx, dy) || 1;
+  gaze((dx / far) * 24, clamp(dy / far, 0, 1) * 26);
+}
+
+/* His ear trails behind him and swings out when he stops. It runs only until it hangs still. */
+const earDrawing = $(".ear");
+let ear = 0;
+let earSpeed = 0;
+let swinging = false;
+function swing(moved) {
+  if (!live || Math.abs(moved) < 0.5 || Math.abs(moved) > 700) return;
+  earSpeed += clamp(moved * 0.03, -2.4, 2.4);
+  if (swinging) return;
+  swinging = true;
+  requestAnimationFrame(hang);
+}
+function hang() {
+  earSpeed = (earSpeed - ear * 0.07) * 0.88;
+  ear = clamp(ear + earSpeed, -9, 13);
+  swinging = Math.abs(ear) + Math.abs(earSpeed) > 0.06;
+  if (!swinging) ear = earSpeed = 0;
+  earDrawing.setAttribute("transform", `rotate(${ear.toFixed(2)} 560 250)`);
+  if (swinging) requestAnimationFrame(hang);
+}
+
+/* He blinks now and then, while he is in sight. */
+const lid = $(".lid");
+function blink() {
+  let start;
+  const run = (now) => {
+    start ??= now;
+    const t = part(now - start, 0, 190);
+    lid.setAttribute("transform", `translate(0 ${(Math.sin(Math.PI * t) * 165).toFixed(0)})`);
+    if (t < 1) requestAnimationFrame(run);
+  };
+  requestAnimationFrame(run);
+}
+function blinkLater() {
+  setTimeout(() => {
+    const seen = [day, $(".close")].some((element) => {
+      const box = element.getBoundingClientRect();
+      return box.top < innerHeight && box.bottom > 0;
+    });
+    if (seen && !document.hidden) blink();
+    blinkLater();
+  }, 2400 + Math.random() * 3600);
+}
+/** When the day is clear he nods. */
+function nod() {
+  if (!live) return;
+  const at = `${NOSE.x - BOX.x - 520}px, ${NOSE.y - BOX.y + 420}px`;
+  const turn = (deg) => ({ transform: `translate(${at}) rotate(${deg}deg) translate(-${at.replace(", ", ", -")})` });
+  reg.animate([turn(0), turn(5), turn(-1.5), turn(3), turn(0)], { duration: 850, easing: "ease-in-out", composite: "add" });
+  swing(60);
+  setTimeout(blink, 180);
+}
 
 function mark(found, x, y, w, share) {
   if (share > 0) {
@@ -338,11 +420,16 @@ function drawOpening(t) {
     },
   });
   placeReg(nose, rest.s, H - BOX.h * rest.s, false);
+  if (t > 1.2 && t < INTRO) {
+    const { from } = FOUND[clamp(Math.floor((t - 1.2) / 0.2), 0, FOUND.length - 1)];
+    const frame = canvas.getBoundingClientRect();
+    if (from) lookAt(frame.left + from.x + from.w / 2, frame.top + from.y);
+  }
 }
 
 /** From the wall to the day. `p` is how far the visitor scrolled in it, from 0 to 1. */
 function drawSweep(p) {
-  const sweep = soft(part(p, START, 0.68));
+  const sweep = soft(part(p, START, 0.57));
   const nose = mix(rest.nose, W + H * 0.4, sweep);
   const slant = mix(steep, 0.35, out(part(sweep, 0, 0.6)));
   const push = (y) => nose - Math.abs(y - noseY) * slant;
@@ -358,15 +445,20 @@ function drawSweep(p) {
   pitch.style.opacity = fade;
 
   // The marks lift off, grow into the day, and take their room from the wall.
+  // Each flies to its place first and unfolds there, so that none runs into another.
   const boxes = FOUND.flatMap((found, i) => {
     const target = targets[found.to];
     if (!target) return [];
-    const go = inOut(part(p, 0.1 + i * 0.055, 0.6 + i * 0.07));
-    const from = found.from ?? { x: W * 0.2, y: H + L, w: W * 0.6 };
+    const fly = inOut(part(p, 0.06 + i * 0.02, 0.31 + i * 0.025));
+    const go = inOut(part(p, 0.25 + i * 0.03, 0.5 + i * 0.035));
+    const big = mix(1, wide ? 1.75 : 1.55, fly);
+    const own = found.wide + size;
+    const from = found.from ?? { x: W * 0.2, y: H + L, w: own };
+    const inset = size * (1 - go);
     return [{
-      found, target, go,
-      x: mix(from.x, target.x, go), y: mix(from.y, target.y, go),
-      w: mix(from.w, target.w, go), h: mix(L, target.h, go),
+      found, target, go, big,
+      x: mix(from.x, target.x + inset, fly), y: mix(from.y, target.y + inset, fly),
+      w: mix(Math.min(own * big, target.w - inset * 2), target.w, go), h: mix(L * big, target.h, go),
     }];
   });
   if (sweep < 1) {
@@ -376,7 +468,8 @@ function drawSweep(p) {
     ctx.fillStyle = WALL;
     lay({ nose, push, around, marks: false, each: (w, x, y) => ctx.fillText(w.text, x, y + L * 0.74) });
   }
-  for (const { found, target, go, x, y, w, h } of boxes) {
+  // The cards with buttons lie on top.
+  for (const { found, target, go, big, x, y, w, h } of [...boxes].sort((a, b) => needs.includes(a.target.element) - needs.includes(b.target.element))) {
     const color = found.color.map((c, k) => mix(c, target.color[k], part(go, 0.87, 0.97)));
     ctx.fillStyle = rgb(color);
     ctx.beginPath();
@@ -384,25 +477,28 @@ function drawSweep(p) {
     ctx.fill();
     const ink = 1 - part(go, 0.72, 0.88);
     if (ink > 0) {
-      const big = Math.min(mix(size, size * 1.7, go), (size * (w - size * 1.6)) / (found.from?.w ?? w) || size);
-      ctx.font = font(Math.max(size, big));
+      const side = size * mix(0.6, 1.4, go);
+      const letters = Math.min(size * big, (size * (w - side * 2)) / found.wide);
+      ctx.font = font(letters);
       ctx.fillStyle = rgb(INK, ink);
-      ctx.fillText(found.text, x + mix(size * 0.5, size * 1.3, go), y + Math.min(h / 2, size * 2.4) + Math.max(size, big) * 0.34);
+      ctx.fillText(found.text, x + side, y + Math.min(h / 2, size * 2.6) + letters * 0.34);
     }
-    target.element.style.setProperty("--in", part(go, 0.95, 1));
+    target.element.style.setProperty("--in", part(go, needs.includes(target.element) ? 0.95 : 0.8, 0.98));
   }
-  $(".head").style.setProperty("--in", part(p, 0.6, 0.72));
+  $(".head").style.setProperty("--in", part(p, 0.46, 0.58));
 
-  const back = inOut(part(p, 0.6, 0.94));
-  if (wide) {
-    const s = mix(rest.s, end.s, back);
-    placeReg(mix(Math.min(nose, W + 60), end.nose, back), s, H - BOX.h * s, false);
-  } else if (p < 0.62) {
-    placeReg(nose + (HEAD + 500) * rest.s * part(sweep, 0.5, 0.95), rest.s, H - BOX.h * rest.s, false);
+  // He walks off on the right and comes in again where he belongs, always nose first.
+  if (p < 0.58) {
+    const { lean, up } = trot(part(p, START, 0.57));
+    placeReg(nose + (HEAD + 620) * rest.s * part(sweep, 0.45, 1), rest.s, H - BOX.h * rest.s - up * rest.s, false, lean);
   } else {
-    placeReg(mix(W + 40, end.nose, out(part(p, 0.64, 0.9))), end.s, end.bottom - BOX.h * end.s, true);
+    const back = out(part(p, 0.59, 0.88));
+    const { lean, up } = trot(part(p, 0.59, 0.8), 3);
+    const { s } = end;
+    if (wide) placeReg(mix(-60, end.nose, back), s, H - BOX.h * s - up * s, false, lean * 0.7);
+    else placeReg(mix(W + 40, end.nose, back), s, end.bottom - BOX.h * s, true);
   }
-  if (p < 0.6) gaze(24, 18);
+  if (p < 0.58) gaze(24, 18);
   // The cards answer as soon as they have landed, whatever else still moves.
   return { ready: boxes.every(({ target, go }) => go >= 1 || !needs.includes(target.element)), set: boxes.every(({ go }) => go >= 1) };
 }
@@ -482,14 +578,11 @@ ask();
 document.fonts.load("800 100px Gabarito").then(again, () => {});
 new ResizeObserver(again).observe(stage);
 if (live) {
+  blinkLater();
   addEventListener("scroll", ask, { passive: true });
   addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || (shown > START && shown < 0.6) || scrollY > day.offsetHeight) return;
-    const eye = pupil.getBoundingClientRect();
-    const x = event.clientX - eye.left;
-    const y = event.clientY - eye.top;
-    const far = Math.hypot(x, y) || 1;
-    gaze((x / far) * 24, clamp(y / far, 0, 1) * 26);
+    if (event.pointerType !== "mouse" || (shown > START && shown < 0.63) || (shown <= START && began !== null && performance.now() - began < INTRO * 1000) || scrollY > day.offsetHeight) return;
+    lookAt(event.clientX, event.clientY);
   }, { passive: true });
   // Plays the whole scene, for whoever would rather press than scroll.
   $(".show").addEventListener("click", (event) => {
@@ -619,20 +712,20 @@ function nudge() {
   const note = $(".note", section);
   const lines = $$("li", note);
   scene(".mornings", (p) => {
-    const light = part(p, 0.2, 0.72);
+    const light = part(p, 0.12, 0.56);
     section.style.setProperty("--day", `${soft(light) * 100}%`);
     // The letters change over at once, where the sky passes from too dark to light enough.
     section.style.setProperty("--ink-in", light < 0.42 ? "0%" : "100%");
     stars.style.opacity = 1 - part(light, 0, 0.45);
     dawn.style.opacity = Math.sin(Math.PI * part(light, 0.04, 1)) ** 1.3;
-    const minutes = Math.round(mix(372, 420, part(p, 0.08, 0.68)));
+    const minutes = Math.round(mix(372, 420, part(p, 0.05, 0.54)));
     clock.textContent = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
-    const up = soft(part(p, 0.16, 0.82));
+    const up = soft(part(p, 0.08, 0.66));
     sun.style.transform = `translate(${mix(-38, 0, up)}vw, ${mix(112, 0, up)}svh)`;
-    const come = out(part(p, 0.62, 0.84));
+    const come = out(part(p, 0.46, 0.7));
     note.style.transform = `translateY(${mix(90, 0, come)}svh)`;
     lines.forEach((line, i) => {
-      const t = out(part(p, 0.76 + i * 0.06, 0.88 + i * 0.06));
+      const t = out(part(p, 0.6 + i * 0.07, 0.74 + i * 0.07));
       line.style.opacity = t;
       line.style.transform = `translateY(${mix(24, 0, t)}px)`;
     });
@@ -737,6 +830,7 @@ function nudge() {
   const offer = $(".offer", section);
   const drawing = $(".reg", section);
   let place;
+  let was;
   const fit = () => {
     for (const element of [...lines, heading]) element.style.transform = "";
     const hold = $(".hold", section);
@@ -757,15 +851,19 @@ function nudge() {
   const show = (p) => {
     if (!live) return;
     const { w, h, s, level } = place;
-    const sweep = soft(part(p, 0.2, 0.7));
+    const sweep = soft(part(p, 0.18, 0.62));
     const nose = mix(w * 0.05, w + h * 0.45, sweep);
     const push = (y) => nose - Math.abs(y - level) * mix(0.55, 0.35, sweep);
     for (const line of place.lines) line.element.style.transform = `translateX(${Math.max(0, push(line.mid) - line.x0 + w * 0.02)}px)`;
     // What stays comes in right behind him.
     heading.style.transform = `translateX(${Math.min(0, push(place.heading.mid) - place.heading.x1 - w * mix(0.24, 0.06, part(sweep, 0.1, 0.5)))}px)`;
-    const back = inOut(part(p, 0.62, 0.92));
-    const at = mix(Math.min(nose, w + (place.big ? 60 : HEAD * s * 0.6)), place.nose, back);
-    drawing.style.transform = `translate(${at - (NOSE.x - BOX.x) * s}px, ${h - BOX.h * s}px) scale(${s})`;
+    // Off on the right, and in again on the left.
+    const leaving = p < 0.63;
+    const { lean, up } = trot(leaving ? part(p, 0.12, 0.62) : part(p, 0.64, 0.84), leaving ? 6 : 3);
+    const at = leaving ? nose + (HEAD + 620) * s * part(sweep, 0.45, 1) : mix(-60, place.nose, out(part(p, 0.64, 0.92)));
+    stand(drawing, at, s, h - (BOX.h + up) * s, false, lean);
+    if (was !== undefined) swing((at - was) / s);
+    was = at;
     const come = out(part(p, 0.78, 0.96));
     offer.style.opacity = come;
     offer.style.visibility = come > 0 ? "visible" : "hidden";

@@ -131,7 +131,7 @@ html:not(.live) .asked { display: none; }
 .band h3 { font-size: 1.25rem; font-weight: 700; }
 .says { font-size: clamp(1.9rem, 3vw, 3.2rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; }
 .band .says { margin: 0.5rem 0 0.9rem; }
-.cal .rest, .tasks .rest { display: none; }
+.band .rest { display: none; }
 .band li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 2px solid var(--line); font-weight: 600; }
 .band li span { font-weight: 500; white-space: nowrap; }
 .tasks { background: var(--lilac); grid-area: 2 / 2; }
@@ -155,7 +155,7 @@ html:not(.live) .asked { display: none; }
 .mail { margin-top: 0; padding-top: clamp(3.5rem, 6vw, 6rem); background: var(--coral); view-timeline: --mail; }
 .mail .words { display: grid; grid-template-columns: 3fr 2fr; gap: 1.5rem 4rem; align-items: end; }
 .mail .words p { margin: 0; }
-.pile { display: flex; flex-direction: column; gap: 3px; height: clamp(29rem, 58svh, 36rem); margin-top: clamp(2rem, 3.4vw, 3rem); }
+.pile { display: flex; flex-direction: column; gap: 3px; height: clamp(28rem, 52svh, 33rem); margin-top: clamp(2rem, 3.4vw, 3rem); }
 .pile li { flex: 0.09 1 0; display: flex; align-items: center; gap: 1.5rem; min-height: 0; padding: 0 1.4rem; overflow: hidden; border-radius: 0.8rem; background: rgb(50 26 17 / 13%); white-space: nowrap; }
 .pile li > * { opacity: 0; }
 .pile b { width: 11rem; flex: none; font-weight: 700; }
@@ -163,9 +163,14 @@ html:not(.live) .asked { display: none; }
 .pile .keep { position: relative; flex: 12 1 0; border-radius: 2rem; background: var(--ink); color: #fff; padding: 0 clamp(1.4rem, 4vw, 4rem); flex-wrap: wrap; align-content: center; white-space: normal; gap: 0.9rem 0; }
 .pile .keep > * { opacity: 1; width: 100%; }
 .pile .keep em { max-width: 34em; line-height: 1.3; }
+@media (min-width: 900px) {
+  .pile .keep { display: grid; grid-template-columns: 1.7fr 1fr; column-gap: clamp(2rem, 5vw, 5rem); }
+  .pile .keep em { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+}
 .pile .keep b { font-size: 1.3rem; }
 .pile .keep span { font-size: clamp(2rem, 5.2vw, 5rem); font-weight: 800; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; overflow: visible; }
-.pile .keep em { font-style: normal; font-weight: 600; font-size: 1.3rem; color: var(--yellow); }
+.pile .keep em { padding: 1.4rem 1.7rem 1.5rem; border-radius: 1.6rem; background: var(--yellow); color: var(--ink); font-style: normal; font-weight: 600; font-size: 1.35rem; overflow: hidden; }
+.pile .keep strong { display: block; margin-bottom: 0.25rem; font-weight: 800; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .pile li, .pile li > * { animation: linear both; animation-timeline: --mail; animation-range: cover 39% cover 54%; }
@@ -190,7 +195,7 @@ html:not(.live) .asked { display: none; }
 @keyframes fade { from, 20% { opacity: 1; } 65%, to { opacity: 0; } }
 @keyframes leave { 12%, to { opacity: 0; } }
 @keyframes keep { from { flex-grow: 1; gap: 0; border-radius: 0.8rem; padding-left: var(--from, 13.9rem); background: rgb(50 26 17 / 13%); color: var(--ink); } 25% { background: var(--ink); color: #fff; } }
-@keyframes rise { from, 55% { opacity: 0; max-height: 0; } to { max-height: 9rem; } }
+@keyframes rise { from, 55% { opacity: 0; max-height: 0; padding-block: 0; } to { max-height: 14rem; } }
 @keyframes grow { from { white-space: nowrap; font-size: 1.1875rem; font-weight: 600; letter-spacing: 0; } 25% { white-space: normal; } }
 
 /* Each part after the email holds the screen for a moment and moves with the scroll. Without
@@ -199,6 +204,7 @@ html:not(.live) .asked { display: none; }
 .hold { position: relative; padding: clamp(2rem, min(6vw, 9svh), 6rem) var(--side) clamp(3.75rem, min(7vw, 9.5svh), 6.5rem); overflow: clip; border-radius: inherit; }
 .hold .words h2 { font-size: clamp(2.6rem, min(6.2vw, 10.4svh), 6rem); }
 .live .scene { height: 215svh; }
+.live .mornings { height: 180svh; }
 .live .hold { position: sticky; top: 0; height: 100svh; min-height: 36rem; }
 
 .lists { background: var(--rose); }
@@ -309,7 +315,7 @@ footer p + p { margin-top: 0.5rem; }
   .band h3 { font-size: 1.0625rem; }
   .band .says { margin: 0; font-size: 1.75rem; }
   .band ul { display: none; }
-  .band .rest, .cal .rest, .tasks .rest { display: block; margin-top: 0.15rem; font-size: 1.0625rem; font-weight: 600; }
+  .band .rest { display: block; margin-top: 0.15rem; font-size: 1.0625rem; font-weight: 600; }
   /* An open card needs the room. */
   .needs:has(.open) .try, .needs:has(.open) ~ .band .rest { display: none; }
   .clear { padding-top: 0.7rem; font-size: 1.25rem; }
@@ -392,5 +398,5 @@ footer p + p { margin-top: 0.5rem; }
 /* A tablet has room for the lists. */
 @media (min-width: 600px) and (max-width: 899px) and (min-height: 900px) {
   .band ul { display: block; margin-top: 0.7rem; }
-  .cal .rest, .tasks .rest { display: none; }
+  .band .rest { display: none; }
 }

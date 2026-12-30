@@ -40,15 +40,15 @@
 
     <svg class="reg" viewBox="-420 100 1400 930" aria-hidden="true">
       <g id="reg-drawn" transform="translate(-34 70) scale(.765)">
-        <path id="bust" d="M-420 1700V1253L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#fff" stroke="#fff" stroke-width="116" stroke-linejoin="round"/>
+        <path id="bust" d="M-1500 2600V2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#fff" stroke="#fff" stroke-width="116" stroke-linejoin="round"/>
         <clipPath id="in-bust"><use href="#bust"/></clipPath>
         <clipPath id="in-eye"><path d="M604 261L841 278C825 429 607 417 604 261Z"/></clipPath>
-        <path d="M-420 1700V1253L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#321a10"/>
+        <path d="M-1500 2600V2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#321a10"/>
         <g clip-path="url(#in-bust)"><path d="M-460 910L-180 1010C240 1160 540 1100 880 810" fill="none" stroke="#4476ff" stroke-width="160"/></g>
-        <path d="M219 529C76 750 118 1003 304 1003C499 1003 479 696 489 548C498 402 521 318 597 229C476 299 445 403 432 551C416 745 439 944 303 944C171 944 158 739 219 529Z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+        <path class="ear" d="M219 529C76 750 118 1003 304 1003C499 1003 479 696 489 548C498 402 521 318 597 229C476 299 445 403 432 551C416 745 439 944 303 944C171 944 158 739 219 529Z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
         <g transform="translate(726 310) scale(1.2) translate(-722 -300)">
           <path d="M604 261L841 278C825 429 607 417 604 261Z" fill="#fff"/>
-          <g clip-path="url(#in-eye)"><path class="pupil" d="M712 268.7A48 48 0 1 0 803 275.3Z" fill="#321a10"/></g>
+          <g clip-path="url(#in-eye)"><path class="pupil" d="M712 268.7A48 48 0 1 0 803 275.3Z" fill="#321a10"/><path class="lid" d="M580 90H870V262H580Z" fill="#321a10"/></g>
         </g>
         <rect x="-50" y="-58" width="100" height="116" rx="24" transform="translate(606 988) rotate(-33)" fill="#321a10"/>
       </g>
@@ -93,9 +93,10 @@
       <section class="band tasks" data-to="tasks"><h3>Tasks</h3><p class="says">3 to do</p><p class="rest">None of it today.</p>
         <ul><li>Send the quarterly invoice <span>Friday</span></li><li>Pay the cabin balance <span>Jun 1</span></li><li>Call about the roof <span>No date</span></li></ul></section>
       <section class="band cal" data-to="calendar"><h3>Calendar</h3><p class="says">Nothing until 2:00</p><p class="rest">Then the gym.</p>
-        <ul><li>Gym <span>2:00</span></li><li>School pickup <span>2:30</span></li></ul></section>
+        <ul><li>Gym <span>2:00</span></li><li>School pickup <span>2:30</span></li><li>Dinner with Sam <span>6:30</span></li></ul></section>
       <section class="band inbox" data-to="inbox"><h3>Inbox</h3><p class="says">Nothing to sort</p>
-        <p class="rest">Twelve emails are filed.</p></section>
+        <p class="rest">Twelve emails are filed.</p>
+        <ul><li>Household <span>5</span></li><li>Bookkeeping <span>4</span></li><li>Nothing to do <span>3</span></li></ul></section>
     </div>
   </div>
 </section>
@@ -111,7 +112,7 @@
     <li><b>Northfield Shirts</b><span>40% off everything, today only</span></li>
     <li><b>Team calendar</b><span>Updated invitation: weekly check-in</span></li>
     <li><b>Maple &amp; Pine</b><span>We miss you</span></li>
-    <li class="keep"><b>Dana, your landlord</b><span>Can the plumber come on Friday?</span><em>Reply ready: “Friday works. I’ll leave the key at the front desk.”</em></li>
+    <li class="keep"><b>Dana, your landlord</b><span>Can the plumber come on Friday?</span><em><strong>Reply ready</strong> Hi Dana, Friday works. I’ll leave the key at the front desk. Thanks!</em></li>
     <li><b>Taxi receipt</b><span>Your Tuesday trip</span></li>
     <li><b>School office</b><span>Newsletter, week 52</span></li>
     <li><b>Photo backup</b><span>You have 3 new memories</span></li>
@@ -154,7 +155,7 @@
     <p class="clock" aria-hidden="true">7:00</p>
     <div class="note">
       <p>One reply is ready to send. Your calendar is clear until 2:00.</p>
-      <ul><li>Replies ready to check and send <span>1</span></li><li>Today’s calendar <span>2</span></li><li>Finished since yesterday <span>6</span></li></ul>
+      <ul><li>Replies ready to check and send <span>1</span></li><li>Today’s calendar <span>3</span></li><li>Finished since yesterday <span>6</span></li></ul>
     </div>
   </div>
 </section>
