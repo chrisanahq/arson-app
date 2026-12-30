@@ -1,3 +1,6 @@
+import { BOX, HEAD, NOSE, blink, byNose, follow, glance, guide, look, nod, stand, strain, swing, trot } from "./reg.js";
+import { clamp, inOut, mix, out, part, soft } from "./tween.js";
+
 // The answer another assistant might give. Made up, and long on purpose.
 const ANSWER = `Great question! Let’s take a comprehensive look at everything that’s on your plate today. I’ve reviewed your inbox, your calendar and your task list, and I’ve organized my findings into several categories so that they’re easier to digest. Let’s dive in! Overall, it looks like you have a moderately busy day ahead, with a healthy mix of personal and professional commitments. It’s important to note that priorities can vary, so feel free to adjust the following to suit your needs. Here’s a high-level overview before we get into the details. You currently have 47 unread emails, several calendar events and a number of open tasks, some of which may be time-sensitive. Section one: your inbox. Email can be overwhelming, but breaking it down into manageable pieces is a proven way to stay on top of things. Of your 47 unread emails, roughly 18 appear to be newsletters or promotional messages. While these may not need immediate action, you might want to review them at your convenience, as some contain limited-time offers. There’s a shipping notification about a parcel that is on its way. There’s also a statement from your water provider, which you may want to download for your records. Additionally, a clothing store is offering 40% off everything, today only. Would you like me to compare prices? Several messages are part of longer threads, and I recommend reading each thread in full for complete context. Your school’s weekly newsletter has arrived too, and it covers a wide range of topics, including the winter concert, the lost property box and a reminder about indoor shoes. Section two: your calendar. Time management is key to a productive day. You have a few events coming up, and I’ve listed them in no particular order. It’s worth considering travel time between locations, which can vary with traffic, weather and other factors. Some of your events may overlap, so I’d suggest double-checking the start and end times of each one. If you find a conflict, there are a few strategies you could consider. One: reschedule one of the events. Two: ask whether one of them can be shortened. Three: ask somebody else to go in your place. Each approach has its own advantages and disadvantages, and the right choice depends on your situation. Section three: your tasks. A well-maintained task list is the foundation of good organization. You have a mix of short-term and long-term items, and I’d encourage you to think about which ones are urgent, which are important, and which are both. A popular framework for this is the priority matrix, which sorts tasks into four quadrants. Would you like me to draw one for you? Some tasks don’t have a due date, which can make them easy to forget. You may want to set aside some time to review them. The roof has come up in two separate conversations, and it might be worth gathering a few quotes before making a decision. When comparing quotes, remember to look at materials, warranty, timeline and reviews, not only the price. Section four: other considerations. Staying hydrated and taking regular breaks can have a positive effect on focus and wellbeing. You might also want to prepare for tomorrow by laying out what you need the night before. Please note that I may have missed something, so I recommend going through your inbox, your calendar and your task list yourself to verify this information. Section five: suggested schedule. Morning: review the 47 emails described above. Late morning: look into the overlapping events. Midday: lunch, and possibly a short walk. Early afternoon: attend your events. Late afternoon: revisit the task list and the priority matrix. Evening: reflect on what went well, and carry over anything that’s unfinished. In summary, today offers a valuable opportunity to make progress on several fronts. By approaching your inbox, calendar and tasks step by step, you can create a sense of control and momentum. To recap the key points: check your email, check your calendar, check your tasks, and keep an eye on anything that looks important. I hope this overview helps! If you’d like, I can turn it into a table, expand on any section, write a more detailed version, or create a checklist that you can keep up to date yourself. Just let me know which of these you’d prefer, and we can take it from there. I can also provide a shorter summary of this summary. Before you go, here are ten general tips for managing a busy day. First, start with the hardest thing. Second, start with the easiest thing. Third, group similar things together. Fourth, avoid doing several things at once. Fifth, turn off notifications. Sixth, make sure you don’t miss any notifications. Seventh, write everything down. Eighth, keep it simple. Ninth, review your progress often. Tenth, don’t forget to rest.`;
 
@@ -13,12 +16,6 @@ const INK = [50, 26, 17];
 
 const $ = (selector, from = document) => from.querySelector(selector);
 const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
-const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
-const part = (p, from, to) => clamp((p - from) / (to - from));
-const mix = (a, b, t) => a + (b - a) * t;
-const out = (t) => 1 - (1 - t) ** 4;
-const inOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
-const soft = (t) => t * t * (3 - 2 * t);
 
 /* The day is played, not shown: two answers and it is clear. */
 const title = $(".head h2");
@@ -39,6 +36,7 @@ function open(need, yes) {
   need.classList.toggle("open", yes);
   $("[data-open]", need).setAttribute("aria-expanded", yes);
   $("[data-open]", need).hidden = yes;
+  glance();
 }
 function startOver() {
   timers.forEach(clearTimeout);
@@ -76,6 +74,7 @@ for (const need of needs) {
         }
         say(true);
         if (needs.every((other) => other.hidden)) nod();
+        glance();
         const next = needs.find((other) => !other.hidden);
         follow(next ? $("[data-open]", next) : $("a", clear));
       }, 320));
@@ -100,14 +99,10 @@ const ctx = canvas.getContext("2d");
 const pitch = $(".pitch");
 const today = $(".today");
 const reg = $(".reg");
-const pupil = $(".pupil");
+const walk = $(".walk");
 const button = $(".nav .btn");
 
-/* Reg. His drawing is 1400 by 930 and starts at (-420, 100). `edge` holds how far he reaches in
-   each row, so that the text can run along his outline. */
-const BOX = { x: -420, y: 100, w: 1400, h: 930 };
-const NOSE = { x: 960, y: 322 };
-const HEAD = 860;
+/** How far Reg reaches in each row of his drawing, so that the text can run along his outline. */
 const edge = (() => {
   const by = 4;
   const c = document.createElement("canvas");
@@ -200,7 +195,7 @@ function measure() {
   aim();
   if (wide) {
     const column = $(".head").getBoundingClientRect().width;
-    end = { s: Math.min((column * 0.9) / HEAD, (H * 0.5) / BOX.h), nose: column * 0.94 };
+    end = { s: Math.min((column * 0.9) / HEAD, (H * 0.5) / BOX.h), nose: column * 0.94, column };
   } else {
     const cards = boxOf($(".needs")).y0;
     const s = Math.min(clamp(W / 390, 1, 1.7) * 0.2, (cards - top + 6) / BOX.h);
@@ -228,6 +223,11 @@ function measure() {
     for (const found of FOUND) {
       found.from = null;
       found.wide = ctx.measureText(found.text).width;
+      found.spot ??= () => {
+        const frame = canvas.getBoundingClientRect();
+        const { x, y, w } = found.from ?? { x: W / 2, y: H / 2, w: 0 };
+        return { x: frame.left + x + w / 2, y: frame.top + y };
+      };
     }
     lay({ nose: rest.nose, each: (w, x, y) => { if (w.found) w.found.from = { x, y: y - 1, w: w.w }; } });
     if (FOUND.every(({ from }) => from && from.y < H - L * 1.5)) break;
@@ -304,89 +304,79 @@ function lay({ nose, push, count = 1e5, around = blocks, marks = true, each }) {
 const rgb = (c, a = 1) => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
 const WALL = "rgb(50 26 17 / 58%)";
 
-/** Puts a drawing of Reg down by his nose. He leans about it, so it stays where the text ends. */
-function stand(drawing, nose, s, y, flip = false, lean = 0) {
-  const side = (NOSE.x - BOX.x) * s;
-  const at = `${NOSE.x - BOX.x}px, ${NOSE.y - BOX.y}px`;
-  const tilt = lean ? ` translate(${at}) rotate(${lean}deg) translate(-${at.replace(", ", ", -")})` : "";
-  drawing.style.transform = (flip ? `translate(${nose + side}px, ${y}px) scale(${-s}, ${s})` : `translate(${nose - side}px, ${y}px) scale(${s})`) + tilt;
-  // Leaning lifts his back, and his drawing goes on below the edge.
-  drawing.style.overflow = lean ? "visible" : "hidden";
-}
-let stood = null;
-function placeReg(nose, s, y, flip, lean) {
-  stand(reg, nose, s, y, flip, lean);
-  reg.style.zIndex = flip ? 1 : 3;
-  reg.style.visibility = "visible";
-  if (stood !== null) swing(((nose - stood) / s) * (flip ? -1 : 1));
-  stood = nose;
-}
-/** How he trots: a lean into the push, and a small bob with every step. `t` goes from 0 to 1. */
-const trot = (t, steps = 6) => {
-  const push = Math.sin(Math.PI * t);
-  return { lean: push * (3.2 + Math.sin(t * steps * 2 * Math.PI) * 1.3), up: push * Math.abs(Math.sin(t * steps * Math.PI)) * 14 };
-};
-
-const gaze = (x, y) => pupil.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-function lookAt(x, y) {
-  const eye = pupil.getBoundingClientRect();
-  const dx = x - eye.left;
-  const dy = y - eye.top;
-  const far = Math.hypot(dx, dy) || 1;
-  gaze((dx / far) * 24, clamp(dy / far, 0, 1) * 26);
+/** At work in the opening, facing right. `up` is how high a step lifts him. */
+function placeReg(nose, { lean = 0, up = 0, bob = 0 } = {}) {
+  const { s } = rest;
+  walk.style.zIndex = 3;
+  walk.style.clipPath = "";
+  stand(reg, stage, { x: byNose(nose, s), y: H - (BOX.h + up) * s, s, lean, bob, raise: 0.25 });
 }
 
-/* His ear trails behind him and swings out when he stops. It runs only until it hangs still. */
-const earDrawing = $(".ear");
-let ear = 0;
-let earSpeed = 0;
-let swinging = false;
-function swing(moved) {
-  if (!live || Math.abs(moved) < 0.5 || Math.abs(moved) > 700) return;
-  earSpeed += clamp(moved * 0.03, -2.4, 2.4);
-  if (swinging) return;
-  swinging = true;
-  requestAnimationFrame(hang);
-}
-function hang() {
-  earSpeed = (earSpeed - ear * 0.07) * 0.88;
-  ear = clamp(ear + earSpeed, -9, 13);
-  swinging = Math.abs(ear) + Math.abs(earSpeed) > 0.06;
-  if (!swinging) ear = earSpeed = 0;
-  earDrawing.setAttribute("transform", `rotate(${ear.toFixed(2)} 560 250)`);
-  if (swinging) requestAnimationFrame(hang);
-}
-
-/* He blinks now and then, while he is in sight. */
-const lid = $(".lid");
-function blink() {
-  let start;
-  const run = (now) => {
-    start ??= now;
-    const t = part(now - start, 0, 190);
-    lid.setAttribute("transform", `translate(0 ${(Math.sin(Math.PI * t) * 165).toFixed(0)})`);
-    if (t < 1) requestAnimationFrame(run);
+/* What he does once the day lies there. It runs by the clock, so that he never freezes halfway.
+   He left on the right, so he comes by behind the blocks, going left, looks up at the news, goes
+   on, and then comes in from the left. On a phone he comes back from the right and stays. */
+const COMES = { peek: 150, stays: 850, goes: 1700, gone: 2300, back: 2450, there: 3250 };
+let came = null;
+let went = null;
+let leaves = 0;
+let act = "";
+let acting = false;
+function perform(now, set, skip) {
+  const { s, nose, column } = end;
+  const off = wide ? -720 * s : W + 720 * s;
+  const y = (wide ? H : end.bottom) - BOX.h * s;
+  walk.style.zIndex = wide ? 3 : 1;
+  walk.style.clipPath = wide ? `inset(0 ${W - column}px 0 0)` : "";
+  const cue = (name, run) => {
+    if (act === name) return;
+    act = name;
+    run();
   };
-  requestAnimationFrame(run);
-}
-function blinkLater() {
-  setTimeout(() => {
-    const seen = [day, $(".close")].some((element) => {
-      const box = element.getBoundingClientRect();
-      return box.top < innerHeight && box.bottom > 0;
-    });
-    if (seen && !document.hidden) blink();
-    blinkLater();
-  }, 2400 + Math.random() * 3600);
-}
-/** When the day is clear he nods. */
-function nod() {
-  if (!live) return;
-  const at = `${NOSE.x - BOX.x - 520}px, ${NOSE.y - BOX.y + 420}px`;
-  const turn = (deg) => ({ transform: `translate(${at}) rotate(${deg}deg) translate(-${at.replace(", ", ", -")})` });
-  reg.animate([turn(0), turn(5), turn(-1.5), turn(3), turn(0)], { duration: 850, easing: "ease-in-out", composite: "add" });
-  swing(60);
-  setTimeout(blink, 180);
+  let x;
+  let face;
+  let step = {};
+  if (set) {
+    came ??= skip ? -1e9 : now;
+    went = null;
+    const t = now - came;
+    acting = t < (wide ? COMES.there : COMES.stays);
+    if (!wide) {
+      cue("back", () => look(null));
+      face = -1;
+      x = byNose(mix(W + 60 * s, nose, out(part(t, COMES.peek, COMES.stays))), s, -1);
+    } else if (t < COMES.goes) {
+      const peek = part(t, COMES.peek, COMES.stays);
+      if (t < COMES.stays - 150) cue("peek", () => look(null));
+      else cue("news", () => look(title));
+      face = -1;
+      step = trot(peek, 2);
+      x = byNose(mix(column + 60 * s, column * 0.2, out(peek)), s, -1);
+    } else if (t < COMES.gone) {
+      const go = part(t, COMES.goes, COMES.gone);
+      cue("goes", () => look(null));
+      face = -1;
+      step = trot(go, 2);
+      x = mix(byNose(column * 0.2, s, -1), off, go * go);
+    } else {
+      const back = part(t, COMES.back, COMES.there);
+      face = 1;
+      step = trot(back, 2);
+      x = byNose(mix(-60 * s, nose, out(back)), s);
+    }
+    if (!acting) cue("there", glance);
+    leaves = x;
+  } else {
+    // The visitor scrolls back up: off he goes, the way he came.
+    if (came !== null) went = now;
+    came = null;
+    act = "";
+    const t = went === null ? 1 : part(now - went, 0, 260);
+    acting = t < 1;
+    face = wide ? -1 : 1;
+    x = mix(leaves, off, went === null ? 1 : t * t);
+  }
+  const { lean = 0, up = 0, bob = 0 } = step;
+  stand(reg, stage, { x, y: y - up * s, s, face, lean, bob, cut: !wide });
 }
 
 function mark(found, x, y, w, share) {
@@ -401,6 +391,8 @@ function mark(found, x, y, w, share) {
 }
 
 const START = 0.02;
+/** From here on he is off the screen, on the right. */
+const GONE = 0.58;
 
 /** The opening: the wall runs in, Reg pushes in, and he marks what matters. `t` is in seconds. */
 function drawOpening(t) {
@@ -419,12 +411,9 @@ function drawOpening(t) {
       }
     },
   });
-  placeReg(nose, rest.s, H - BOX.h * rest.s, false);
-  if (t > 1.2 && t < INTRO) {
-    const { from } = FOUND[clamp(Math.floor((t - 1.2) / 0.2), 0, FOUND.length - 1)];
-    const frame = canvas.getBoundingClientRect();
-    if (from) lookAt(frame.left + from.x + from.w / 2, frame.top + from.y);
-  }
+  placeReg(nose);
+  // He reads along while he marks.
+  if (t > 1.2 && t < INTRO) look(FOUND[clamp(Math.floor((t - 1.2) / 0.2), 0, FOUND.length - 1)].spot);
 }
 
 /** From the wall to the day. `p` is how far the visitor scrolled in it, from 0 to 1. */
@@ -487,23 +476,15 @@ function drawSweep(p) {
   }
   $(".head").style.setProperty("--in", part(p, 0.46, 0.58));
 
-  // He walks off on the right and comes in again where he belongs, always nose first.
-  if (p < 0.58) {
-    const { lean, up } = trot(part(p, START, 0.57));
-    placeReg(nose + (HEAD + 620) * rest.s * part(sweep, 0.45, 1), rest.s, H - BOX.h * rest.s - up * rest.s, false, lean);
-  } else {
-    const back = out(part(p, 0.59, 0.88));
-    const { lean, up } = trot(part(p, 0.59, 0.8), 3);
-    const { s } = end;
-    if (wide) placeReg(mix(-60, end.nose, back), s, H - BOX.h * s - up * s, false, lean * 0.7);
-    else placeReg(mix(W + 40, end.nose, back), s, end.bottom - BOX.h * s, true);
+  if (p < GONE) {
+    strain();
+    placeReg(nose + (HEAD + 620) * rest.s * part(sweep, 0.45, 1), trot(part(p, START, 0.57)));
   }
-  if (p < 0.58) gaze(24, 18);
   // The cards answer as soon as they have landed, whatever else still moves.
   return { ready: boxes.every(({ target, go }) => go >= 1 || !needs.includes(target.element)), set: boxes.every(({ go }) => go >= 1) };
 }
 
-function draw(t, p) {
+function draw(t, p, now, skip) {
   ctx.clearRect(0, 0, W, H);
   const moving = p > START;
   let ready = false;
@@ -515,6 +496,12 @@ function draw(t, p) {
     drawOpening(t);
   }
   if (!live) return;
+  if (p >= GONE) perform(now, set, skip);
+  else {
+    came = went = null;
+    act = "";
+    acting = false;
+  }
   pitch.style.visibility = p > 0.27 ? "hidden" : "visible";
   button.style.opacity = part(p, 0.27, 0.36);
   button.style.visibility = p > 0.27 ? "visible" : "hidden";
@@ -535,12 +522,26 @@ function draw(t, p) {
   }
 }
 
+/** What Reg looks at while nothing else happens: what the visitor should see next comes first. */
+const ending = { there: false };
+function worth() {
+  if (stage.getBoundingClientRect().bottom < innerHeight * 0.4) return ending.there ? [$(".close .btn"), $(".close h2"), $(".close .btn"), null] : [];
+  if (shown <= START) return began !== null && performance.now() - began > INTRO * 1000 ? [$(".offer .btn"), FOUND[0].spot, $(".show"), null, FOUND[2].spot] : [];
+  if (acting || !today.classList.contains("set")) return [];
+  const opened = needs.find((need) => !need.hidden && need.classList.contains("open"));
+  if (opened) return [$("[data-done]", opened), $(".draft", opened)];
+  const left = needs.filter((need) => !need.hidden);
+  return left.length > 0 ? [...left.map((need) => $("[data-open]", need)), null] : [$("a", clear), title, null];
+}
+
 /* Draws only while something moves. */
 let began = null;
 let shown = 0;
 let last = 0;
 let queued = false;
 let drawn = "";
+/** The page opened further down, so he is there already. */
+let jumped = false;
 const INTRO = 2.7;
 const RUN = 0.66;
 const wanted = () => (live ? clamp((scrollY - day.offsetTop) / ((day.offsetHeight - H) * RUN)) : 0);
@@ -554,9 +555,10 @@ function tick(now) {
   if (Math.abs(goal - shown) < 0.0004) shown = goal;
   const t = live ? Math.min(INTRO, (now - began) / 1000) : INTRO;
   const key = `${t} ${shown}`;
-  if (key !== drawn) draw(t, shown);
+  if (key !== drawn || acting) draw(t, shown, now, jumped);
   drawn = key;
-  if (shown !== goal || t < INTRO) ask();
+  jumped = false;
+  if (shown !== goal || t < INTRO || acting) ask();
 }
 function ask() {
   if (queued) return;
@@ -572,17 +574,16 @@ function again() {
 measure();
 if (live && wanted() > START) {
   shown = wanted();
+  jumped = true;
   began = performance.now() - INTRO * 1000;
 }
 ask();
 document.fonts.load("800 100px Gabarito").then(again, () => {});
 new ResizeObserver(again).observe(stage);
 if (live) {
-  blinkLater();
   addEventListener("scroll", ask, { passive: true });
   addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse" || (shown > START && shown < 0.63) || (shown <= START && began !== null && performance.now() - began < INTRO * 1000) || scrollY > day.offsetHeight) return;
-    lookAt(event.clientX, event.clientY);
+    if (event.pointerType === "mouse" && worth().length > 0) follow(event.clientX, event.clientY);
   }, { passive: true });
   // Plays the whole scene, for whoever would rather press than scroll.
   $(".show").addEventListener("click", (event) => {
@@ -830,7 +831,36 @@ function nudge() {
   const offer = $(".offer", section);
   const drawing = $(".reg", section);
   let place;
-  let was;
+  let was = 0;
+  let face = 1;
+  let facing = 1;
+  let hop = 0;
+  /** He turns around: his eye first, then the rest of him, with a small hop. */
+  const turn = (to, atOnce) => {
+    if (to === facing) return;
+    facing = to;
+    if (atOnce) {
+      face = to;
+      hop = 0;
+      return;
+    }
+    const from = face;
+    const start = performance.now();
+    blink();
+    const run = (now) => {
+      if (facing !== to) return;
+      const t = part(now - start, 70, 350);
+      face = mix(from, to, soft(t));
+      hop = Math.sin(Math.PI * t) * 46;
+      show(was);
+      if (t < 1) requestAnimationFrame(run);
+      else {
+        swing(50);
+        glance();
+      }
+    };
+    requestAnimationFrame(run);
+  };
   const fit = () => {
     for (const element of [...lines, heading]) element.style.transform = "";
     const hold = $(".hold", section);
@@ -842,29 +872,41 @@ function nudge() {
     const w = frame.width;
     const h = frame.height;
     const big = w >= 900;
-    const s = big ? Math.min((h * 0.6) / BOX.h, (w * 0.42) / HEAD) : Math.min((w * 0.92) / HEAD, (h * 0.47) / BOX.h);
+    const s = big ? Math.min((h * 0.6) / BOX.h, (w * 0.42) / HEAD) : Math.min((w * 0.92) / 1040, (h * 0.47) / BOX.h);
     place = {
-      w, h, s, big, lines: lines.map(spot), heading: spot(heading),
-      nose: w * 0.03 + HEAD * s, level: h - BOX.h * s + (NOSE.y - BOX.y) * s,
+      w, h, s, big, hold, lines: lines.map(spot), heading: spot(heading),
+      // Room for his nose on both sides, because he turns around here.
+      x: big ? w * 0.03 + 525 * s : w / 2, level: h - BOX.h * s + (NOSE.y - BOX.y) * s,
     };
   };
   const show = (p) => {
     if (!live) return;
     const { w, h, s, level } = place;
-    const sweep = soft(part(p, 0.18, 0.62));
+    const sweep = soft(part(p, 0.13, 0.47));
     const nose = mix(w * 0.05, w + h * 0.45, sweep);
     const push = (y) => nose - Math.abs(y - level) * mix(0.55, 0.35, sweep);
     for (const line of place.lines) line.element.style.transform = `translateX(${Math.max(0, push(line.mid) - line.x0 + w * 0.02)}px)`;
     // What stays comes in right behind him.
     heading.style.transform = `translateX(${Math.min(0, push(place.heading.mid) - place.heading.x1 - w * mix(0.24, 0.06, part(sweep, 0.1, 0.5)))}px)`;
-    // Off on the right, and in again on the left.
-    const leaving = p < 0.63;
-    const { lean, up } = trot(leaving ? part(p, 0.12, 0.62) : part(p, 0.64, 0.84), leaving ? 6 : 3);
-    const at = leaving ? nose + (HEAD + 620) * s * part(sweep, 0.45, 1) : mix(-60, place.nose, out(part(p, 0.64, 0.92)));
-    stand(drawing, at, s, h - (BOX.h + up) * s, false, lean);
-    if (was !== undefined) swing((at - was) / s);
-    was = at;
-    const come = out(part(p, 0.78, 0.96));
+    // Off on the right. Then he walks back from there, facing left, and turns around in his place.
+    if (p < 0.48) {
+      turn(1, true);
+      strain();
+      const { lean, up, bob } = trot(part(p, 0.08, 0.47));
+      const at = nose + (HEAD + 620) * s * part(sweep, 0.45, 1);
+      stand(drawing, place.hold, { x: byNose(at, s), y: h - (BOX.h + up) * s, s, lean, bob });
+    } else {
+      // Scrolling back up he walks to the right again, so he faces that way.
+      if (p >= 0.79) turn(1, was < 0.48);
+      else if (Math.abs(p - was) > 0.0008) turn(p > was ? -1 : 1, was < 0.48 || p < 0.52);
+      const back = part(p, 0.49, 0.78);
+      const { lean, up, bob } = trot(back, 5);
+      if (back < 1) look(back > 0.45 ? heading : null);
+      stand(drawing, place.hold, { x: mix(byNose(w + 60 * s, s, -1), place.x, Math.sin((back * Math.PI) / 2)), y: h - (BOX.h + up + hop) * s, s, face, lean, bob });
+    }
+    ending.there = p >= 0.79;
+    was = p;
+    const come = out(part(p, 0.8, 0.95));
     offer.style.opacity = come;
     offer.style.visibility = come > 0 ? "visible" : "hidden";
     offer.style.transform = `translateY(${mix(30, 0, come)}px)`;
@@ -920,3 +962,5 @@ if (live && !CSS.supports("animation-timeline: view()")) {
   addEventListener("scroll", close, { passive: true });
   addEventListener("resize", close);
 }
+
+if (live) guide(worth);

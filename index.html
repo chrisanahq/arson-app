@@ -15,6 +15,8 @@
 <link rel="preload" href="/fonts/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/home.css">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"roundRect"in CanvasRenderingContext2D.prototype)document.documentElement.classList.add("live")</script>
+<link rel="modulepreload" href="/reg.js">
+<link rel="modulepreload" href="/tween.js">
 <script type="module" src="/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
 <body>
@@ -38,21 +40,21 @@
       </div>
     </div>
 
-    <svg class="reg" viewBox="-420 100 1400 930" aria-hidden="true">
+    <div class="walk" aria-hidden="true"><svg class="reg" viewBox="-420 100 1400 930">
       <g id="reg-drawn" transform="translate(-34 70) scale(.765)">
-        <path id="bust" d="M-1500 2600V2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#fff" stroke="#fff" stroke-width="116" stroke-linejoin="round"/>
+        <path id="bust" d="M-1500 2600L-1500 2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#fff" stroke="#fff" stroke-width="116" stroke-linejoin="round"/>
         <clipPath id="in-bust"><use href="#bust"/></clipPath>
-        <clipPath id="in-eye"><path d="M604 261L841 278C825 429 607 417 604 261Z"/></clipPath>
-        <path d="M-1500 2600V2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#321a10"/>
-        <g clip-path="url(#in-bust)"><path d="M-460 910L-180 1010C240 1160 540 1100 880 810" fill="none" stroke="#4476ff" stroke-width="160"/></g>
+        <clipPath id="in-eye"><path d="M604 261C683 266.7 762 272.3 841 278C825 429 607 417 604 261Z"/></clipPath>
+        <path class="fur" d="M-1500 2600L-1500 2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#321a10"/>
+        <g clip-path="url(#in-bust)"><path class="collar" d="M-460 910L-180 1010C240 1160 540 1100 880 810" fill="none" stroke="#4476ff" stroke-width="160"/></g>
         <path class="ear" d="M219 529C76 750 118 1003 304 1003C499 1003 479 696 489 548C498 402 521 318 597 229C476 299 445 403 432 551C416 745 439 944 303 944C171 944 158 739 219 529Z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
-        <g transform="translate(726 310) scale(1.2) translate(-722 -300)">
-          <path d="M604 261L841 278C825 429 607 417 604 261Z" fill="#fff"/>
-          <g clip-path="url(#in-eye)"><path class="pupil" d="M712 268.7A48 48 0 1 0 803 275.3Z" fill="#321a10"/><path class="lid" d="M580 90H870V262H580Z" fill="#321a10"/></g>
+        <g class="eye" transform="translate(726 310) scale(1.2) translate(-722 -300)">
+          <path class="white" d="M604 261C683 266.7 762 272.3 841 278C825 429 607 417 604 261Z" fill="#fff"/>
+          <g clip-path="url(#in-eye)"><circle class="pupil" cx="756.4" cy="286.9" r="48" fill="#321a10"/><circle class="glint" cx="773" cy="270" r="0" fill="#fff"/></g>
         </g>
         <rect x="-50" y="-58" width="100" height="116" rx="24" transform="translate(606 988) rotate(-33)" fill="#321a10"/>
       </g>
-    </svg>
+    </svg></div>
 
     <div class="today" id="today">
       <div class="head">

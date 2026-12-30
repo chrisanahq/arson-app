@@ -97,7 +97,8 @@ html:not(.live) .asked { display: none; }
 .show svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .close .btn { margin-top: 1.4rem; }
 
-.reg { position: absolute; z-index: 3; left: -11%; top: 42svh; width: 58%; height: 58svh; pointer-events: none; }
+.walk { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.reg { position: absolute; left: -11%; top: 42svh; width: 58%; height: 58svh; pointer-events: none; }
 .drawn .stage .reg { top: 0; left: 0; width: 1400px; height: 930px; transform-origin: 0 0; will-change: transform; visibility: hidden; }
 
 .today { position: relative; display: grid; min-height: 100svh; grid-template: 1fr 1fr / 31% minmax(0, 1fr) 31%; }
@@ -268,7 +269,7 @@ html:not(.live) .asked { display: none; }
 /* The first screen again, with the wall gone */
 .close { background: var(--yellow); }
 .close .hold { height: calc(100svh + 2.5rem); min-height: 42rem; overflow: clip; }
-.live .close { height: 225svh; }
+.live .close { height: 270svh; }
 .chores { display: none; }
 .live .chores { display: block; position: absolute; top: clamp(1.5rem, 5svh, 3.5rem); left: var(--side); font-size: min(15vw, 21svh); font-weight: 800; line-height: 0.96; letter-spacing: -0.05em; }
 .chores span { display: block; width: max-content; }
