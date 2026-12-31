@@ -171,7 +171,8 @@ $marker = Join-Path $targetDir ".install-complete"
 
 $targetExecutable = Join-Path $targetDir "relegate.exe"
 $legacyExecutable = Join-Path $targetDir "t3.exe"
-if ((Test-Path $marker) -and (Test-Path $targetExecutable) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
+if ((Test-Path -LiteralPath $targetExecutable -PathType Leaf) -and
+    (Test-Path -LiteralPath $marker -PathType Leaf) -and ((Get-Content -LiteralPath $marker -Raw).Trim() -eq $version)) {
   Step "Version $version is already downloaded."
 } else {
   if ((Test-Path $legacyExecutable) -and -not (Test-Path $targetExecutable)) {
