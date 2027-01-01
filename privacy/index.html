@@ -11,25 +11,46 @@
 <main>
 <nav><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Relegate</a><a href="/download/">Download</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
 <h1>Privacy policy</h1>
-<p>This policy covers Relegate for Mac and Android. Anyone can download the apps. Relegate Cloud is available by invitation only.</p>
+<p>This policy covers Relegate for Mac, iPhone and Android. Anyone can download the apps for Mac and Android. The iPhone app and Relegate Cloud are available by invitation only.</p>
 <p>GitHub hosts this site and the installer downloads. Its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> describes how it handles requests.</p>
 <h2>What Relegate accesses</h2>
-<p>You choose which Google services to connect. Depending on the permissions you grant, Relegate can show calendar events in your agenda, read email, draft replies and find files in Google Drive.</p>
+<p>You choose which Google services to connect. Depending on the permissions you grant, Relegate can show calendar events in your agenda, read email, draft replies and find files in Google Drive. You can also connect Outlook or another email account.</p>
+<p>On a Mac, you can also let the assistant work with your calendar, reminders, text messages, email, notes, exact location and 1Password. Each of these is off until you connect it in Settings. For text messages it also reads the names in your contacts. From 1Password, an AI can see the names, web addresses, usernames and labels of your items, but never a password. If you let it sign in for you, your workspace holds the password for up to five minutes. If you allow it, the assistant can look at other apps on your Mac and use them for you. It asks each time, unless you choose otherwise.</p>
+<p>Health, Places and alerts need a Personal Cloud: a Relegate server for one person only. Invited people get one in Relegate Cloud. You can also run one yourself, but without alerts.</p>
 <h2>Where your data goes</h2>
 <ul>
 <li><strong>Your workspace.</strong> Your workspace stores Google access tokens and processes data from connected services. A local workspace runs on your computer. If you use a remote workspace, including Relegate Cloud, that data is processed on the server hosting it. Paired devices can display workspace data.</li>
-<li><strong>The AI provider you choose.</strong> When an agent reads Google data to do a task, that data is sent to the AI model provider you picked for the agent (for example Anthropic or Google), under that provider's own terms, only to carry out the task.</li>
+<li><strong>The AI provider you choose.</strong> When an agent reads Google data to do a task, that data is sent to the AI model provider you picked for the agent (for example Anthropic or Google), under that provider's own terms, only to carry out the task. The same goes for other data you connect.</li>
 <li><strong>Jev, if you turn on email sorting.</strong> Sorting is off until you add your own Jev key. Jev (<a href="https://typesafe.ai">typesafe.ai</a>) then receives the sender, subject and preview of each email from the mailboxes you choose, for some emails also part of the text, and the names and descriptions of your departments. You pay Jev directly.</li>
-<li><strong>Health, if you use it.</strong> Photos of meals you add, and what you type about food and goals, go to the AI model provider you picked for this. When you ask about your health in a chat, that chat’s provider receives the health data it needs. Relegate asks you first in both cases, by the provider’s name. The place a photo was taken is removed before it is sent.</li>
 <li><strong>Data use.</strong> Relegate does not sell your data, does not use it for advertising, and does not use it to train AI models.</li>
 </ul>
+<h2>Health and photos of food</h2>
+<p>Relegate reads your photos and your phone’s health data only after you turn each of them on.</p>
+<ul>
+<li><strong>What is kept.</strong> Your goals, meals, workouts and weight are kept on your Personal Cloud until you remove them.</li>
+<li><strong>Apple Health and Health Connect.</strong> If you connect them, Relegate reads your workouts and weight from the last 30 days, then what is new each time you open it. On an iPhone it also reads your date of birth, height, sex and the active calories an Apple Watch recorded, to suggest daily goals. You check the suggestion first. If you accept it, your year of birth, height, sex and roughly how active you are stay with your goals. Relegate saves a workout in Apple Health or Health Connect only when you choose to.</li>
+<li><strong>Finding meals in your photos, on an iPhone.</strong> When you open Relegate, your iPhone looks for food in your photos from the last three days, and Relegate asks what you ate. It also checks whether a face is clearly visible, to leave those photos out. It doesn’t check whose face it is. All of this happens on your iPhone. A photo is sent only when you add it as a meal.</li>
+<li><strong>What an AI company gets.</strong> Photos of meals you add, and what you type about food and goals, go to the AI company you picked for this. If there isn’t enough to work out your goals with a formula and you ask the AI instead, it also gets what you want to reach and your age, sex, height, weight and how active you are, as far as Relegate knows them. When you ask about your health in a chat, that chat’s AI company gets your goals, your meals and workouts from the last seven days and your latest weight, also when they come from Apple Health. Workouts and weight from Health Connect go to no AI company. Before any of this, Relegate asks you once for each company, by its name.</li>
+<li><strong>Photos of meals.</strong> The place a photo was taken is removed before it is sent. The photo is deleted from your Personal Cloud after the AI’s estimate. A small picture stays with the meal until you remove it.</li>
+</ul>
+<h2>Places, on an iPhone</h2>
+<p>If you turn on Places, your iPhone notes where you stop, also while Relegate is closed, and keeps this on your Personal Cloud. It sends the location of a stop to Apple Maps, to learn the city and suggest a name. Visits are deleted after 90 days, or after 30 days or a year if you choose that.</p>
+<p>An AI company gets something from Places only after you agreed to that company by name. It can then get the names, neighbourhoods and cities of the places you saved, which one is your home or work, how often, when and how long you go there, your reminders and the name of your iPhone. It also gets the neighbourhood, city, region and country of your latest stop, when that was, and whether you are away from home. It never gets coordinates from Places, and a street address only if you put one in a place’s name.</p>
+<h2>Alerts on your phone</h2>
+<p>If you turn on alerts, your Personal Cloud sends short, fixed sentences through Apple or Google, such as “Someone answered your email.” They never say who or what it is about. Apple or Google can read the sentence and knows which phone gets it and when. The alert also carries a code for your server and the chat, so that a tap opens the right one.</p>
+<p>If you set a calorie goal, an iPhone can also get “Take a look at your goals for today.” on days you ate more. Apple can then tell which days those were. You can switch this off under Goals. Google never gets this alert.</p>
+<h2>Relegate Cloud and its copies</h2>
+<p>Relegate Cloud runs on a rented server in the United States. Connections to it are encrypted. The person who runs it is able to read what is stored there.</p>
+<p>Each night, a copy of your Personal Cloud is encrypted and stored at Amazon in Canada. Amazon can’t read it. The person who runs Relegate Cloud has the key. Copies are deleted after about seven months at most. To have your whole Personal Cloud deleted, ask the person who invited you.</p>
 <h2>Google API Services</h2>
 <p>Relegate's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
 <h2>Removing access and data</h2>
 <p>Remove the account in Relegate, or remove Relegate from your <a href="https://myaccount.google.com/connections">Google Account connections</a>. Revoking access prevents future requests. It does not erase content already saved in conversations.</p>
+<p>On a phone or on the web, the assistant’s settings have <strong>Delete all health data</strong> and <strong>Delete all places data</strong>. They remove that data from your Personal Cloud right away. In Relegate Cloud, a copy from the night before stays on the server for up to a day. You can also take back an AI company’s permission there. Nothing is deleted in Apple Health. Conversations keep what was said in them, and the encrypted copies keep older versions until they are deleted. What an AI company already received stays with it under its own terms.</p>
+<p>You can end Relegate’s access to your photos, health data and location in your phone’s settings at any time.</p>
 <h2>Contact</h2>
 <p>For questions about this policy, <a href="https://github.com/chrisanahq/arson-app/issues">open an issue on this site&#39;s GitHub page</a>.</p>
-<footer>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.<br>Updated 30 December 2026.</footer>
+<footer>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.<br>Updated 1 January 2027.</footer>
 </main>
 </body>
 </html>
