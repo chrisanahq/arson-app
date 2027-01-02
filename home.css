@@ -320,6 +320,8 @@ html:not(.drawn) :is(.yours, .send, #says-no) { display: none; }
 .close .reg { top: auto; bottom: 0; left: -12%; }
 .live .close .reg { top: 0; bottom: auto; left: 0; width: 1400px; height: 930px; transform-origin: 0 0; }
 .close .terms { margin-top: 1.4rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; }
+.close .beta { margin-top: 0.6rem; }
+.close .offer { left: 50%; }
 .close h2 { position: absolute; top: clamp(2.5rem, 7svh, 5rem); left: var(--side); margin-left: -0.04em; font-size: min(19.2vw, 44svh); line-height: 0.9; letter-spacing: -0.055em; white-space: nowrap; }
 
 footer :focus-visible { outline-color: var(--yellow); }
@@ -381,7 +383,7 @@ footer p + p { margin-top: 0.5rem; }
   /* On a phone they fill the screen from top to bottom, so that he has something to push. */
   .live .chores { top: 1.75rem; font-size: min(14.4vw, 11svh); line-height: 1.02; }
   .chores .tall { display: block; }
-  .close .offer { top: calc(4.5rem + 19.2vw); }
+  .close .offer { top: calc(4.5rem + 19.2vw); left: var(--side); }
   .pile { height: 31rem; margin-inline: -0.5rem; }
 
   .pile li { padding: 0 1rem; gap: 0.75rem; }
@@ -433,7 +435,23 @@ footer p + p { margin-top: 0.5rem; }
     .memory .says { margin-top: 0.55rem; font-size: 1.4rem; }
     .memory li { padding: 0.6rem 0; row-gap: 0.25rem; }
     .memory li p { font-size: 1.0625rem; line-height: 1.25; }
+    .close .btn { margin-top: 0.9rem; }
+    .close .terms { margin-top: 0.9rem; font-size: 1rem; line-height: 1.35; }
+    .close .beta { margin-top: 0.4rem; }
   }
+}
+
+/* In a squarer window his nose reaches past the middle, so the last words start behind it. */
+@media (min-width: 900px) and (max-aspect-ratio: 31/20) {
+  .close .offer { left: 57%; width: min(27rem, 38vw); }
+}
+
+/* On a phone held sideways the small print goes beside the button, clear of his head. */
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 500px) {
+  .close .offer { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 2rem; align-items: start; max-width: none; }
+  .close .offer .btn { grid-area: 2 / 1 / 4 / 2; justify-self: start; }
+  .close .offer .terms { grid-area: 1 / 2 / 3 / 3; margin-top: 0; }
+  .close .offer .beta { grid-area: 3 / 2; margin-top: 0.4rem; }
 }
 
 /* A tablet has room for the lists. */
