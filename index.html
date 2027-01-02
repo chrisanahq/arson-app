@@ -3,25 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relegate</title>
+<title>Relegate: too long? Reg read it.</title>
+<meta name="description" content="The assistant that reads your email, calendar and lists, and tells you only what needs you.">
+<meta name="theme-color" content="#ffdd57">
+<meta property="og:title" content="Too long? Reg read it.">
+<meta property="og:description" content="The assistant that reads your email, calendar and lists, and tells you only what needs you.">
+<meta property="og:image" content="https://relegate.io/social.png">
+<meta property="og:url" content="https://relegate.io/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/gabarito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"roundRect"in CanvasRenderingContext2D.prototype)document.documentElement.classList.add("live")</script>
+<link rel="modulepreload" href="/reg.js">
+<link rel="modulepreload" href="/tween.js">
+<script type="module" src="/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
 <body>
 <main>
-<nav><a class="brand" href="/"><img src="/icon.svg" alt="" width="24" height="24">Relegate</a><a href="/download/">Download</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
-<h1>Relegate</h1>
-<p><strong>Plan your day, manage tasks and work on code with your AI assistant.</strong> Start a workspace on your Mac, then connect your Android device to take your conversations with you.</p>
-<p><a class="button" href="/download/">Download Relegate</a></p>
-<p>Anyone can download the apps. Relegate Cloud is invitation-only. You can use a local workspace without a Cloud invitation.</p>
-<h2>What it does with Google</h2>
-<p>Relegate can connect your own Gmail, Google Calendar and Google Drive so the AI agents you run in it can work with them when you ask: read and draft email, check and add calendar events, and find files.</p>
-<ul>
-<li>You sign in with Google and choose what to allow. You can remove access at any time from your <a href="https://myaccount.google.com/connections">Google Account</a>.</li>
-<li>Your workspace handles Google access. Depending on your setup, it runs on your computer or on a remote server.</li>
-</ul>
-<p>See the <a href="/privacy/">privacy policy</a> and <a href="/terms/">terms of service</a>.</p>
-<footer>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.<br>Updated 22 December 2026.</footer>
+
+<section class="day">
+  <div class="stage">
+    <canvas class="wall" aria-hidden="true"></canvas>
+
+    <header class="nav">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="36" height="36">Relegate</a>
+      <a class="btn small" href="/download/">Get Relegate</a>
+    </header>
+
+    <div class="pitch">
+      <h1><span>Too long?</span> <span>Reg read it.</span></h1>
+      <p class="asked" aria-hidden="true"><span>What do I need to do today?</span></p>
+      <div class="offer">
+        <p>Other assistants answer with a wall of text. Relegate goes through your email, calendar and lists, and tells you only what needs you.</p>
+        <div class="acts"><a class="btn" href="/download/">Get Relegate</a><a class="show" href="#today">Show me<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
+      </div>
+    </div>
+
+    <div class="walk" aria-hidden="true"><svg class="reg" viewBox="-420 100 1400 930">
+      <g id="reg-drawn" transform="translate(-34 70) scale(.765)">
+        <path id="bust" d="M-1500 2600L-1500 2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#fff" stroke="#fff" stroke-width="116" stroke-linejoin="round"/>
+        <clipPath id="in-bust"><use href="#bust"/></clipPath>
+        <clipPath id="in-eye"><path d="M604 261C683 266.7 762 272.3 841 278C825 429 607 417 604 261Z"/></clipPath>
+        <path class="fur" d="M-1500 2600L-1500 2054L-160 1060C150 830 67 519 339 244C418 164 491 123 601 123C794 123 839 293 984 298L1134 302C1166 270 1242 277 1242 329Q1242 372 1204 397C1172 508 913 525 758 430Q806 519 1036 533C850 612 716 640 690 760C672 850 790 1010 830 1440L854 1700Z" fill="#321a10"/>
+        <g clip-path="url(#in-bust)"><path class="collar" d="M-460 910L-180 1010C240 1160 540 1100 880 810" fill="none" stroke="#4476ff" stroke-width="160"/></g>
+        <path class="ear" d="M219 529C76 750 118 1003 304 1003C499 1003 479 696 489 548C498 402 521 318 597 229C476 299 445 403 432 551C416 745 439 944 303 944C171 944 158 739 219 529Z" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+        <g class="eye" transform="translate(726 310) scale(1.2) translate(-722 -300)">
+          <path class="white" d="M604 261C683 266.7 762 272.3 841 278C825 429 607 417 604 261Z" fill="#fff"/>
+          <g clip-path="url(#in-eye)"><circle class="pupil" cx="756.4" cy="286.9" r="48" fill="#321a10"/><circle class="glint" cx="773" cy="270" r="0" fill="#fff"/></g>
+        </g>
+        <rect x="-50" y="-58" width="100" height="116" rx="24" transform="translate(606 988) rotate(-33)" fill="#321a10"/>
+      </g>
+    </svg></div>
+
+    <div class="today" id="today">
+      <div class="head">
+        <h2 tabindex="-1">Two things need you.</h2>
+        <p class="hush" role="status"></p>
+        <p class="date">Today</p>
+      </div>
+      <div class="needs">
+        <article class="need" data-to="landlord">
+          <div class="row">
+            <div><h3>Reply to the landlord</h3><p>Draft ready to check</p></div>
+            <button class="btn" type="button" aria-expanded="false" data-open>Check it</button>
+          </div>
+          <div class="more"><div>
+            <p class="asks">Dana: “The plumber can come this week.”</p>
+            <p class="draft" id="to-dana">Hi Dana, what day and time would the plumber come? Thanks!</p>
+            <button class="btn" type="button" data-done aria-describedby="to-dana">Send</button>
+            <button class="btn quiet" type="button" data-close>Not yet</button>
+          </div></div>
+        </article>
+        <article class="need" data-to="gym">
+          <div class="row">
+            <div><h3>Move the gym?</h3><p>It clashes with pickup</p></div>
+            <button class="btn" type="button" aria-expanded="false" data-open>Decide</button>
+          </div>
+          <div class="more"><div>
+            <p class="draft" id="to-gym">You’re free again at 4:00.</p>
+            <button class="btn" type="button" data-done aria-describedby="to-gym">Move it</button>
+            <button class="btn quiet" type="button" data-close>Not yet</button>
+          </div></div>
+        </article>
+        <p class="try">Go ahead. These buttons work.</p>
+        <div class="clear" hidden>
+          <p><strong>That was your day.</strong> The other answer was <span class="count">831</span> words long. This one was four: “Two things need you.”</p>
+          <a class="btn" href="/download/">Get Relegate</a>
+          <button class="btn quiet" type="button" data-again>Do it again</button>
+        </div>
+      </div>
+      <section class="band tasks" data-to="tasks"><h3>Tasks</h3><p class="says">3 to do</p><p class="rest">Nothing due today.</p>
+        <ul><li>Send the quarterly invoice <span>Friday</span></li><li>Pay the cabin balance <span>Jun 1</span></li><li>Call about the roof <span>No date</span></li></ul></section>
+      <section class="band cal" data-to="calendar"><h3>Calendar</h3><p class="says">Nothing until 2:00</p><p class="rest">Then the gym.</p>
+        <ul><li>Gym <span>2:00</span></li><li>School pickup <span>2:30</span></li><li>Dinner with Sam <span>6:30</span></li></ul></section>
+      <section class="band inbox" data-to="inbox"><h3>Inbox</h3><p class="says">Nothing to sort</p>
+        <p class="rest">Twelve emails are filed.</p>
+        <ul><li>Household <span>5</span></li><li>Bookkeeping <span>4</span></li><li>Nothing to do <span>3</span></li></ul></section>
+    </div>
+  </div>
+</section>
+
+<section class="part mail">
+  <div class="words">
+    <h2>Thirteen emails. One needs you.</h2>
+    <p>Relegate reads each email once and files it. You decide, it writes the reply. Sending always asks you first. <small>Automatic filing uses Jev, a separate paid service you switch on.</small></p>
+  </div>
+  <ul class="pile">
+    <li><b>Parcel service</b><span>Your parcel is on its way</span></li>
+    <li><b>City Water</b><span>Your December statement is ready</span></li>
+    <li><b>Northfield Shirts</b><span>40% off everything, today only</span></li>
+    <li><b>Team calendar</b><span>Updated invitation: weekly check-in</span></li>
+    <li><b>Maple &amp; Pine</b><span>We miss you</span></li>
+    <li class="keep"><b>Dana, your landlord</b><span id="dana-asks">Can the plumber come Friday at 10?</span>
+      <div class="reply">
+        <div class="yours"><button class="btn" type="button" data-say="yes" aria-describedby="dana-asks">Yes</button><button class="btn quiet" type="button" data-say="no" aria-describedby="dana-asks">No</button></div>
+        <div class="letter">
+          <strong>Say yes, and the reply is ready</strong>
+          <div class="texts"><p id="says-yes">Hi Dana, Friday at 10 works. Thanks for setting it up!</p><p id="says-no">Hi Dana, Friday at 10 doesn’t work for me. Could it be another day?</p></div>
+          <div class="send"><button class="btn" type="button" data-send>Send</button><button class="btn quiet" type="button" data-back>Not yet</button><button class="btn quiet" type="button" data-anew>Do it again</button></div>
+        </div>
+      </div>
+      <p class="hush" role="status"></p></li>
+    <li><b>Taxi receipt</b><span>Your Tuesday trip</span></li>
+    <li><b>School office</b><span>Newsletter, week 52</span></li>
+    <li><b>Photo backup</b><span>You have 3 new memories</span></li>
+    <li><b>Points club</b><span>Your points expire soon</span></li>
+    <li><b>Cabin rentals</b><span>Your booking is confirmed</span></li>
+    <li><b>Software news</b><span>What’s new in version 4.2</span></li>
+    <li><b>Survey team</b><span>How did we do?</span></li>
+  </ul>
+</section>
+
+<section class="part scene lists">
+  <div class="hold">
+    <div class="words">
+      <h2>One question. The rest carry on.</h2>
+      <p>Give it a list. Each job gets its own chat, so one question doesn’t hold up the rest.</p>
+    </div>
+    <div class="work">
+      <h3 class="says">Bookkeeping needs you.</h3>
+      <p class="hush" role="status"></p>
+      <ul>
+        <li data-state="done"><b>Harbour Print, $240</b><p>Already paid on Monday</p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></i></li>
+        <li data-state="needs"><b>Insurance renewal</b><p>Which account pays it?</p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Needs you</span></i><div class="answers"><button class="btn" type="button">Business</button><button class="btn" type="button">Personal</button></div></li>
+        <li data-state="done"><b>Northfield Paper, $86</b><p>Matches the order</p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></i></li>
+        <li data-state="done"><b>Quarterly tax</b><p>Receipts added up</p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></i></li>
+        <li data-state="done"><b>Phone bill, $64</b><p>Same as last month</p><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Done</span></i></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="part scene mornings">
+  <div class="hold">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="dawn" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="words">
+      <h2>One short summary, ready at 7:00.</h2>
+      <p>What’s due, what needs you and what got done. It waits in your chats on weekday mornings, if you want it.</p>
+    </div>
+    <p class="clock" aria-hidden="true">7:00</p>
+    <div class="note">
+      <p>One reply is ready to check. Your calendar is clear until 2:00.</p>
+      <ul><li>Replies ready to check and send <span>1</span></li><li>Today’s calendar <span>3</span></li><li>Finished since yesterday <span>6</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="part scene memory">
+  <div class="hold">
+    <div class="words">
+      <h2>Long chats shrink to short notes.</h2>
+      <p>Turn on memory for a chat, and Relegate keeps what matters in notes you can read. Got one wrong? Make it forget.</p>
+      <p class="says">3 things remembered</p>
+      <p class="hush" role="status"></p>
+    </div>
+    <ul>
+      <li><p data-before="Can you move the physio?" data-after="By the afternoon we’re always running late, and then nobody eats before eight."><span class="kept" id="note-1">Sam prefers morning appointments.</span></p><small id="from-1">Dec 3, Weekend planning</small><button type="button" aria-describedby="note-1">Forget</button></li>
+      <li><p data-before="So I finally got hold of her." data-after="She says to bring our own towels, which is fine, I suppose."><span class="kept" id="note-2">The cabin deposit is paid. The rest is due in June.</span></p><small id="from-2">Dec 2, Summer trip</small><button type="button" aria-describedby="note-2">Forget</button></li>
+      <li><p data-before="No, not the old one, he retired." data-after="The door is next to the bakery, if I remember right."><span class="kept" id="note-3">The dentist is Dr. Lee on King Street.</span></p><small id="from-3">Nov 28, Appointments</small><button type="button" aria-describedby="note-3">Forget</button></li>
+    </ul>
+  </div>
+</section>
+
+<section class="part scene close">
+  <div class="hold">
+    <p class="chores" aria-hidden="true"><span>The landlord.</span><span>The gym clash.</span><span>The invoices.</span><span>The roof.</span><span class="tall">The insurance.</span><span class="tall">The parcel.</span><span class="tall">The dentist.</span><span class="tall">The water bill.</span><span class="tall">The receipts.</span><span class="tall">The school form.</span><span class="tall">The cabin.</span><span class="tall">The plumber.</span><span class="tall">The passports.</span><span class="tall">The car.</span></p>
+    <h2>Relegate it.</h2>
+    <svg class="reg" viewBox="-420 100 1400 930" aria-hidden="true"><use href="#reg-drawn"/></svg>
+    <div class="offer">
+      <p>The rest of your day is yours.</p>
+      <a class="btn" href="/download/">Get Relegate</a>
+      <p class="terms">For Mac and Android. You use your own AI account, such as Claude or ChatGPT.</p>
+      <p class="terms beta">Relegate is in beta. The first 100 people can connect Google. Outlook and email are open to everyone.</p>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <nav aria-label="More"><a href="/download/">Download</a><a href="/server/">Run your own server</a><a href="/google/">Relegate and Google</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a></nav>
+  <p>If you connect Google, Relegate uses your Gmail, Google Calendar and Google Drive to read and draft email, manage your calendar and find files.</p>
+  <p>The people, emails and dates on this page are made up. Relegate also runs coding agents, if you write code.</p>
+  <p>Relegate is an independent, unofficial project derived from MIT-licensed T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.</p>
+</footer>
 </body>
 </html>
